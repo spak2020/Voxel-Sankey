@@ -1,932 +1,1279 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#ffffff" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Voxel Sankey Board" />
-  <title>3D Voxel Sankey Flow Trading Board</title>
-  <style>
-    :root {
-      --bg: #ffffff;
-      --surface: #f8fafc;
-      --card: #ffffff;
-      --ink: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --accent: #2563eb;
-      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
-    }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: var(--bg);
-      color: var(--ink);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
-    }
-
-    .app {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-    }
-
-    /* 상단 헤더 */
-    .topbar {
-      position: relative;
-      z-index: 20;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 14px;
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-
-    .brand-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 3px;
-      background: linear-gradient(135deg, #2563eb, #f97316, #16a34a);
-      flex-shrink: 0;
-    }
-
-    .brand-title {
-      font-size: 14px;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .brand-sub {
-      font-size: 11px;
-      color: var(--muted);
-      white-space: nowrap;
-    }
-
-    .controls-top {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .btn {
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--ink);
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .btn:hover {
-      background: var(--surface);
-    }
-
-    .btn.active {
-      background: var(--ink);
-      color: #fff;
-      border-color: var(--ink);
-    }
-
-    /* 메인 캔버스 영역 */
-    .stage {
-      position: relative;
-      flex: 1;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: radial-gradient(circle at 50% 45%, #ffffff 0%, #f8fafc 75%, #f1f5f9 100%);
-    }
-
-    canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-      touch-action: none;
-    }
-
-    /* 하단 요약 바 */
-    .bottom-bar {
-      position: absolute;
-      left: 12px;
-      right: 12px;
-      bottom: 12px;
-      z-index: 15;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 12px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(10px);
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-      font-size: 12px;
-    }
-
-    .dest-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .dest-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 8px;
-      border-radius: 8px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      font-weight: 600;
-    }
-
-    .swatch {
-      width: 9px;
-      height: 9px;
-      border-radius: 2px;
-    }
-
-    .hint {
-      color: var(--muted);
-      font-size: 11px;
-    }
-
-    /* 툴팁 */
-    .tooltip {
-      position: fixed;
-      z-index: 30;
-      pointer-events: none;
-      display: none;
-      min-width: 185px;
-      max-width: 250px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: rgba(15, 23, 42, 0.95);
-      color: #fff;
-      font-size: 12px;
-      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.25);
-    }
-
-    .tooltip-title {
-      font-weight: 700;
-      font-size: 13px;
-      margin-bottom: 4px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .tooltip-row {
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-      color: #cbd5e1;
-      margin-top: 2px;
-    }
-
-    .tooltip-val {
-      color: #fff;
-      font-weight: 600;
-    }
-
-    /* 슬라이드 패널 */
-    .drawer {
-      position: fixed;
-      top: 53px;
-      right: 0;
-      bottom: 0;
-      width: min(350px, 92vw);
-      z-index: 25;
-      background: rgba(255, 255, 255, 0.97);
-      backdrop-filter: blur(12px);
-      border-left: 1px solid var(--border);
-      box-shadow: -10px 0 30px rgba(15, 23, 42, 0.1);
-      transform: translateX(100%);
-      transition: transform 0.22s ease;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .drawer.open {
-      transform: translateX(0);
-    }
-
-    .drawer-header {
-      padding: 12px 14px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .drawer-title {
-      font-size: 14px;
-      font-weight: 700;
-    }
-
-    .drawer-body {
-      flex: 1;
-      overflow-y: auto;
-      padding: 12px 14px 24px;
-    }
-
-    .section-label {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      margin: 12px 0 8px;
-    }
-
-    .section-label:first-child {
-      margin-top: 0;
-    }
-
-    .preset-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-    }
-
-    .asset-item {
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: var(--surface);
-      margin-bottom: 8px;
-    }
-
-    .asset-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 12px;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-
-    .asset-meta {
-      font-size: 11px;
-      color: var(--muted);
-      font-weight: 500;
-    }
-
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--accent);
-      cursor: pointer;
-    }
-
-    .route-box {
-      padding: 10px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      font-size: 12px;
-    }
-
-    .route-row {
-      margin-bottom: 8px;
-    }
-
-    .route-row:last-child {
-      margin-bottom: 0;
-    }
-
-    .route-label {
-      display: flex;
-      justify-content: space-between;
-      font-weight: 600;
-      margin-bottom: 3px;
-    }
-
-    @media (max-width: 600px) {
-      .brand-sub, .hint {
-        display: none;
-      }
-      .topbar {
-        padding: 8px 10px;
-      }
-      .drawer {
-        top: 47px;
-      }
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Voxel Sankey Flow Trading Board</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans KR', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            font-family: 'Inter', 'Noto Sans KR', sans-serif;
+            transition: background-color 0.35s ease, color 0.35s ease;
+        }
+        /* Custom subtle scrollbars for drawer */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.35);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(148, 163, 184, 0.6);
+        }
+        /* Custom range slider */
+        input[type=range] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 9999px;
+            background: rgba(148, 163, 184, 0.25);
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -4px;
+            background-color: #2563eb;
+            height: 14px;
+            width: 14px;
+            border-radius: 9999px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+            transition: transform 0.15s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+    </style>
 </head>
-<body>
-  <div class="app">
-    <header class="topbar">
-      <div class="brand">
-        <span class="brand-dot"></span>
-        <span class="brand-title">Voxel Sankey Flow</span>
-        <span class="brand-sub">Crypto · Stock · Gold · FX (USD / JPY)</span>
-      </div>
-      <div class="controls-top">
-        <button class="btn active" id="toggleFlowBtn" type="button">흐름 애니메이션</button>
-        <button class="btn" id="toggleDrawerBtn" type="button">배분 설정</button>
-      </div>
-    </header>
+<body class="bg-[#FAFAFC] text-slate-900">
 
-    <main class="stage">
-      <canvas id="boardCanvas"></canvas>
-      <div class="bottom-bar">
-        <div class="dest-pills" id="destSummary"></div>
-        <div class="hint">블록 터치/클릭으로 하이라이트 · 드래그로 틸트</div>
-      </div>
-    </main>
+    <!-- Main Full-Viewport Interactive Voxel Canvas -->
+    <div id="app-container" class="relative w-screen h-screen overflow-hidden">
+        <canvas id="voxelCanvas" class="block w-full h-full cursor-grab active:cursor-grabbing"></canvas>
 
-    <aside class="drawer" id="drawer">
-      <div class="drawer-header">
-        <span class="drawer-title">자산 비중 & 라우팅 설정</span>
-        <button class="btn" id="closeDrawerBtn" type="button">닫기</button>
-      </div>
-      <div class="drawer-body">
-        <div class="section-label">포트폴리오 프리셋</div>
-        <div class="preset-grid">
-          <button class="btn" data-preset="balanced" type="button">균형형</button>
-          <button class="btn" data-preset="crypto" type="button">크립토 공격</button>
-          <button class="btn" data-preset="defensive" type="button">달러·엔·금 방어</button>
+        <!-- Subtle Studio Grid Overlay Toggleable -->
+        <div id="studio-grid" class="pointer-events-none fixed inset-0 opacity-40 transition-opacity duration-300"
+             style="background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 28px 28px;">
         </div>
 
-        <div class="section-label">목적지 라우팅 비율 (합계 100%)</div>
-        <div class="route-box">
-          <div class="route-row">
-            <div class="route-label"><span>Trading Desk</span><span id="rDeskVal">40%</span></div>
-            <input type="range" id="rDesk" min="0" max="100" step="5" value="40" />
-          </div>
-          <div class="route-row">
-            <div class="route-label"><span>Portfolio</span><span id="rPortVal">35%</span></div>
-            <input type="range" id="rPort" min="0" max="100" step="5" value="35" />
-          </div>
-          <div class="route-row">
-            <div class="route-label"><span>Liquidity Pool</span><span id="rPoolVal">25%</span></div>
-            <input type="range" id="rPool" min="0" max="100" step="5" value="25" />
-          </div>
+        <!-- Top KPI Summary & Navigation Bar -->
+        <header id="top-bar" class="fixed top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-2xl bg-white/85 backdrop-blur-md border border-slate-200/80 shadow-sm transition-colors duration-300">
+            <!-- Brand & Title -->
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 via-purple-600 to-orange-500 flex items-center justify-center shadow-md">
+                    <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2L3 7v10l9 5 9-5V7l-9-5zm0 2.3L18.5 8 12 11.7 5.5 8 12 4.3zM5 9.8l6 3.4v6.5l-6-3.4V9.8zm8 9.9v-6.5l6-3.4v6.5l-6 3.4z"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-sm sm:text-base font-extrabold tracking-tight">VOXEL SANKEY FLOW</h1>
+                        <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> LIVE FLOW
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 hidden md:block">Multi-Asset Capital Routing & Liquidity Topology</p>
+                </div>
+            </div>
+
+            <!-- Live KPI Metrics -->
+            <div class="flex items-center gap-2 sm:gap-4 overflow-x-auto py-0.5">
+                <div class="px-3 py-1 rounded-xl bg-slate-100/80 dark-card border border-slate-200/60">
+                    <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Total AUM</div>
+                    <div id="kpi-aum" class="text-xs sm:text-sm font-black tabular-nums">$124,850,000</div>
+                </div>
+                <div class="px-3 py-1 rounded-xl bg-slate-100/80 dark-card border border-slate-200/60">
+                    <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">24h Flow Vol</div>
+                    <div id="kpi-vol" class="text-xs sm:text-sm font-black text-blue-600 tabular-nums">$48,920,400</div>
+                </div>
+                <div class="hidden lg:flex items-center gap-1.5">
+                    <button onclick="focusCategory('CRYPTO')" class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/70 hover:bg-indigo-100 transition">
+                        Crypto <span id="badge-crypto" class="ml-1 font-extrabold">44%</span>
+                    </button>
+                    <button onclick="focusCategory('STOCK')" class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-orange-50 text-orange-700 border border-orange-200/70 hover:bg-orange-100 transition">
+                        Stock <span id="badge-stock" class="ml-1 font-extrabold">22%</span>
+                    </button>
+                    <button onclick="focusCategory('GOLD')" class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200/70 hover:bg-amber-100 transition">
+                        Gold <span id="badge-gold" class="ml-1 font-extrabold">12%</span>
+                    </button>
+                    <button onclick="focusCategory('FX')" class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/70 hover:bg-emerald-100 transition">
+                        FX <span id="badge-fx" class="ml-1 font-extrabold">22%</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Action Controls -->
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <button id="btn-live-toggle" onclick="toggleLiveSim()" title="실시간 시세/흐름 시뮬레이션" class="p-2 sm:px-3 sm:py-1.5 rounded-xl text-xs font-bold bg-blue-600 text-white shadow-sm hover:bg-blue-700 transition flex items-center gap-1.5">
+                    <span id="live-dot" class="w-2 h-2 rounded-full bg-white animate-ping"></span>
+                    <span class="hidden sm:inline" id="live-label">Tick On</span>
+                </button>
+                <button id="btn-theme" onclick="toggleTheme()" title="라이트 스튜디오 / 다크 터미널 모드 전환" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                    <svg id="theme-icon-dark" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                    </svg>
+                    <svg id="theme-icon-light" class="w-4 h-4 hidden text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                    </svg>
+                </button>
+                <button id="btn-drawer-toggle" onclick="toggleDrawer()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 transition flex items-center gap-1.5 shadow-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+                    </svg>
+                    <span>Allocation & Flow</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Bottom Stage Legend & Quick Presets -->
+        <div id="bottom-bar" class="fixed bottom-3 left-3 z-20 flex flex-wrap items-center gap-2 px-3.5 py-2 rounded-2xl bg-white/85 backdrop-blur-md border border-slate-200/80 shadow-sm text-[11px] transition-colors duration-300">
+            <span class="font-bold text-slate-400 uppercase tracking-wider mr-1">Presets:</span>
+            <button onclick="applyPreset('balanced')" class="preset-btn px-2.5 py-1 rounded-lg font-bold bg-blue-600 text-white transition">Balanced</button>
+            <button onclick="applyPreset('crypto')" class="preset-btn px-2.5 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Crypto Heavy</button>
+            <button onclick="applyPreset('tech')" class="preset-btn px-2.5 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Tech & Macro</button>
+            <button onclick="applyPreset('liquidity')" class="preset-btn px-2.5 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Liquidity Focus</button>
+            <span class="hidden md:inline text-slate-300 mx-1">|</span>
+            <span class="hidden md:inline text-slate-500">노드 호버: 흐름 강조 · 노드 클릭: 상세 주문창 및 라우팅 편집</span>
         </div>
 
-        <div class="section-label">개별 자산 비중 (상대 가중치)</div>
-        <div id="assetSliders"></div>
-      </div>
-    </aside>
+        <!-- Floating Hover Tooltip -->
+        <div id="hover-tooltip" class="pointer-events-none fixed z-30 hidden min-w-[230px] p-3.5 rounded-2xl bg-white/95 backdrop-blur-xl border border-slate-200/90 shadow-xl transition-opacity duration-150">
+            <div class="flex items-center justify-between gap-3 mb-2">
+                <div class="flex items-center gap-2">
+                    <span id="tt-color" class="w-3.5 h-3.5 rounded-md shadow-inner"></span>
+                    <div>
+                        <div id="tt-title" class="text-sm font-black leading-tight">BTC</div>
+                        <div id="tt-sub" class="text-[10px] font-semibold text-slate-400 uppercase">Crypto Asset</div>
+                    </div>
+                </div>
+                <span id="tt-change" class="px-2 py-0.5 rounded-lg text-[11px] font-extrabold bg-emerald-500/10 text-emerald-600">+2.45%</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 py-2 border-y border-slate-100 text-xs">
+                <div>
+                    <div class="text-[10px] text-slate-400">Market Price</div>
+                    <div id="tt-price" class="font-bold tabular-nums">$96,420.00</div>
+                </div>
+                <div>
+                    <div class="text-[10px] text-slate-400">Allocated Flow</div>
+                    <div id="tt-alloc" class="font-extrabold text-blue-600 tabular-nums">$18.5M (14.8%)</div>
+                </div>
+            </div>
+            <div id="tt-routes" class="mt-2 space-y-1 text-[11px]">
+                <!-- Dynamic route breakdown -->
+            </div>
+        </div>
 
-    <div class="tooltip" id="tooltip"></div>
-  </div>
+        <!-- Collapsible Side Control & Node Inspector Drawer -->
+        <aside id="control-drawer" class="fixed top-20 right-3 bottom-3 z-20 w-[340px] max-w-[calc(100vw-24px)] rounded-2xl bg-white/92 backdrop-blur-xl border border-slate-200/90 shadow-2xl flex flex-col overflow-hidden transition-transform duration-300 translate-x-[380px]">
+            <!-- Drawer Tabs -->
+            <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200/70">
+                <div class="flex gap-1.5">
+                    <button id="tab-alloc" onclick="switchDrawerTab('alloc')" class="px-3 py-1 rounded-lg text-xs font-bold bg-slate-900 text-white transition">자산 비중 조절</button>
+                    <button id="tab-inspect" onclick="switchDrawerTab('inspect')" class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-500 hover:bg-slate-100 transition">노드 인스펙터</button>
+                </div>
+                <button onclick="toggleDrawer(false)" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
 
-  <script>
-    const ASSETS = [
-      // Crypto
-      { id: "BTC",  label: "BTC",  category: "Crypto", color: "#3b82f6", weight: 22, samplePrice: "$98,420" },
-      { id: "ETH",  label: "ETH",  category: "Crypto", color: "#2563eb", weight: 15, samplePrice: "$3,640" },
-      { id: "SOL",  label: "SOL",  category: "Crypto", color: "#7c3aed", weight: 10, samplePrice: "$218.50" },
-      { id: "XRP",  label: "XRP",  category: "Crypto", color: "#0ea5e9", weight: 8,  samplePrice: "$2.48" },
-      { id: "DOGE", label: "DOGE", category: "Crypto", color: "#9333ea", weight: 5,  samplePrice: "$0.412" },
-      { id: "PEPE", label: "PEPE", category: "Crypto", color: "#6d28d9", weight: 4,  samplePrice: "$0.000021" },
-      { id: "SHIB", label: "SHIB", category: "Crypto", color: "#8b5cf6", weight: 4,  samplePrice: "$0.000028" },
-      // Stock
-      { id: "NVDA", label: "NVDA", category: "Stock",  color: "#f97316", weight: 9,  samplePrice: "$142.80" },
-      { id: "TSLA", label: "TSLA", category: "Stock",  color: "#ef4444", weight: 6,  samplePrice: "$358.20" },
-      // Gold
-      { id: "GOLD", label: "Gold", category: "Gold",   color: "#eab308", weight: 5,  samplePrice: "$2,715/oz" },
-      // FX (USD, JPY)
-      { id: "USD",  label: "USD",  category: "FX",     color: "#16a34a", weight: 4,  samplePrice: "달러 (USD)" },
-      { id: "JPY",  label: "JPY",  category: "FX",     color: "#475569", weight: 4,  samplePrice: "엔화 (JPY)" }
-    ];
+            <!-- Tab 1: Asset Allocation Sliders -->
+            <div id="panel-alloc" class="flex-1 overflow-y-auto p-4 space-y-4">
+                <div class="flex items-center justify-between text-xs">
+                    <span class="font-bold text-slate-500">FLOW PARTICLE SPEED</span>
+                    <input id="speed-slider" type="range" min="0.4" max="2.5" step="0.1" value="1.1" class="w-28" oninput="updateFlowSpeed(this.value)">
+                </div>
 
-    const DESTS = [
-      { id: "desk", label: "Trading Desk",   color: "#f97316", share: 0.40 },
-      { id: "port", label: "Portfolio",      color: "#16a34a", share: 0.35 },
-      { id: "pool", label: "Liquidity Pool", color: "#2563eb", share: 0.25 }
-    ];
+                <!-- Dynamic Category & Asset Sliders injected via JS -->
+                <div id="asset-sliders-container" class="space-y-4"></div>
+            </div>
 
-    const PRESETS = {
-      balanced: {
-        weights: { BTC: 22, ETH: 15, SOL: 10, XRP: 8, DOGE: 5, PEPE: 4, SHIB: 4, NVDA: 9, TSLA: 6, GOLD: 5, USD: 4, JPY: 4 },
-        routes: [40, 35, 25]
-      },
-      crypto: {
-        weights: { BTC: 28, ETH: 18, SOL: 14, XRP: 10, DOGE: 7, PEPE: 6, SHIB: 5, NVDA: 6, TSLA: 4, GOLD: 2, USD: 2, JPY: 1 },
-        routes: [55, 25, 20]
-      },
-      defensive: {
-        weights: { BTC: 12, ETH: 10, SOL: 5, XRP: 5, DOGE: 2, PEPE: 1, SHIB: 1, NVDA: 8, TSLA: 5, GOLD: 18, USD: 18, JPY: 15 },
-        routes: [20, 55, 25]
-      }
-    };
+            <!-- Tab 2: Selected Node Inspector & Destination Routing -->
+            <div id="panel-inspect" class="hidden flex-1 overflow-y-auto p-4 space-y-4">
+                <div id="inspector-content">
+                    <!-- Populated on node click -->
+                </div>
+            </div>
+        </aside>
+    </div>
 
-    const canvas = document.getElementById("boardCanvas");
-    const ctx = canvas.getContext("2d");
-    const tooltip = document.getElementById("tooltip");
-    const drawer = document.getElementById("drawer");
-    const toggleFlowBtn = document.getElementById("toggleFlowBtn");
-    const toggleDrawerBtn = document.getElementById("toggleDrawerBtn");
-    const closeDrawerBtn = document.getElementById("closeDrawerBtn");
-    const destSummary = document.getElementById("destSummary");
-    const assetSliders = document.getElementById("assetSliders");
+    <script>
+        /**
+         * 3D ISOMETRIC VOXEL SANKEY FLOW TRADING BOARD
+         * Inspired by isometric voxel block clusters & particle flow streams.
+         */
 
-    let animateFlow = true;
-    let selectedId = null;
-    let hoveredNode = null;
-    let tiltX = 0;
-    let tiltY = 0;
-    let isDragging = false;
-    let dragStart = { x: 0, y: 0 };
-    let time = 0;
-    let nodes = [];
-    let links = [];
+        const canvas = document.getElementById('voxelCanvas');
+        const ctx = canvas.getContext('2d');
 
-    // hex 색상 밝기 조절 헬퍼
-    function shadeColor(hex, percent) {
-      const num = parseInt(hex.replace("#", ""), 16);
-      const amt = Math.round(2.55 * percent);
-      const R = Math.min(255, Math.max(0, (num >> 16) + amt));
-      const G = Math.min(255, Math.max(0, ((num >> 8) & 0x00ff) + amt));
-      const B = Math.min(255, Math.max(0, (num & 0x0000ff) + amt));
-      return "#" + (0x1000000 + R * 0x10000 + G * 0x100 + B).toString(16).slice(1);
-    }
+        // App Theme & Simulation State
+        let isDark = false;
+        let isLiveSim = true;
+        let flowSpeedMultiplier = 1.1;
+        let hoveredNodeId = null;
+        let selectedNodeId = 'BTC';
+        let drawerOpen = false;
+        let activeTab = 'alloc';
+        let width = window.innerWidth;
+        let height = window.innerHeight;
+        let dpr = Math.min(window.devicePixelRatio || 1, 2);
+        let animTime = 0;
 
-    // 입체 복셀 클러스터 블록 그리기
-    function drawVoxelBlock(x, y, w, h, baseColor, label, sublabel, active) {
-      const depth = Math.max(8, Math.min(18, w * 0.18));
-      const topColor = shadeColor(baseColor, 26);
-      const sideColor = shadeColor(baseColor, -24);
-
-      ctx.save();
-      if (active) {
-        ctx.shadowColor = baseColor + "66";
-        ctx.shadowBlur = 16;
-      }
-
-      // 윗면 (3D 아이소메트릭 느낌)
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(x + depth * 0.8, y - depth * 0.65);
-      ctx.lineTo(x + w + depth * 0.8, y - depth * 0.65);
-      ctx.lineTo(x + w, y);
-      ctx.closePath();
-      ctx.fillStyle = topColor;
-      ctx.fill();
-
-      // 오른쪽 옆면
-      ctx.beginPath();
-      ctx.moveTo(x + w, y);
-      ctx.lineTo(x + w + depth * 0.8, y - depth * 0.65);
-      ctx.lineTo(x + w + depth * 0.8, y + h - depth * 0.65);
-      ctx.lineTo(x + w, y + h);
-      ctx.closePath();
-      ctx.fillStyle = sideColor;
-      ctx.fill();
-
-      // 정면 블록
-      ctx.fillStyle = baseColor;
-      ctx.fillRect(x, y, w, h);
-
-      // 복셀 격자 라인 느낌
-      ctx.strokeStyle = "rgba(255,255,255,0.28)";
-      ctx.lineWidth = 1;
-      const step = 10;
-      for (let gx = x + step; gx < x + w; gx += step) {
-        ctx.beginPath();
-        ctx.moveTo(gx, y);
-        ctx.lineTo(gx, y + h);
-        ctx.stroke();
-      }
-      for (let gy = y + step; gy < y + h; gy += step) {
-        ctx.beginPath();
-        ctx.moveTo(x, gy);
-        ctx.lineTo(x + w, gy);
-        ctx.stroke();
-      }
-
-      // 텍스트
-      ctx.fillStyle = "#ffffff";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      const fontSize = Math.max(10, Math.min(14, Math.floor(h * 0.44)));
-      ctx.font = `700 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
-      if (sublabel && h >= 34) {
-        ctx.fillText(label, x + w / 2, y + h / 2 - 5);
-        ctx.font = `600 ${Math.max(9, fontSize - 3)}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
-        ctx.fillStyle = "rgba(255,255,255,0.88)";
-        ctx.fillText(sublabel, x + w / 2, y + h / 2 + 8);
-      } else {
-        ctx.fillText(label, x + w / 2, y + h / 2 + 0.5);
-      }
-
-      ctx.restore();
-    }
-
-    // 생키 곡선 리본 및 복셀 파티클 흐름 그리기
-    function drawFlowLink(link, highlight, t) {
-      const { x0, y0, x1, y1, thickness, color, value } = link;
-      const cx1 = x0 + (x1 - x0) * 0.48;
-      const cx2 = x0 + (x1 - x0) * 0.52;
-      const half = Math.max(2.2, thickness / 2);
-
-      ctx.save();
-      ctx.globalAlpha = highlight ? 0.88 : 0.34;
-
-      // 상단/하단 곡선으로 닫힌 생키 밴드 생성
-      ctx.beginPath();
-      ctx.moveTo(x0, y0 - half);
-      ctx.bezierCurveTo(cx1, y0 - half, cx2, y1 - half, x1, y1 - half);
-      ctx.lineTo(x1, y1 + half);
-      ctx.bezierCurveTo(cx2, y1 + half, cx1, y0 + half, x0, y0 + half);
-      ctx.closePath();
-
-      const grad = ctx.createLinearGradient(x0, y0, x1, y1);
-      grad.addColorStop(0, color);
-      grad.addColorStop(1, shadeColor(color, 15));
-      ctx.fillStyle = grad;
-      ctx.fill();
-
-      // 흐르는 복셀 입자
-      if (animateFlow && value > 0) {
-        const particleCount = Math.min(6, Math.max(2, Math.round(thickness / 4)));
-        ctx.globalAlpha = highlight ? 0.95 : 0.65;
-        for (let i = 0; i < particleCount; i++) {
-          const u = ((t * (0.22 + (value % 7) * 0.02) + i / particleCount) % 1 + 1) % 1;
-          const mt = 1 - u;
-          const px = mt * mt * mt * x0 + 3 * mt * mt * u * cx1 + 3 * mt * u * u * cx2 + u * u * u * x1;
-          const py = mt * mt * mt * y0 + 3 * mt * mt * u * y0 + 3 * mt * u * u * y1 + u * u * u * y1;
-          const jitter = Math.sin(u * Math.PI * 2 + i) * (half * 0.45);
-          const sz = Math.max(3, Math.min(6, thickness * 0.35));
-          ctx.fillStyle = "#ffffff";
-          ctx.fillRect(px - sz / 2, py + jitter - sz / 2, sz, sz);
+        // Color Palette Helper for 3D Isometric Voxel Faces (Top, Left, Right)
+        function makeCubePalette(top, left, right, glow) {
+            return { top, left, right, glow: glow || top };
         }
-      }
 
-      ctx.restore();
-    }
+        // Complete Asset Hierarchy matching user specification & reference artwork
+        const NODES_DATA = [
+            // --- COLUMN 0: INDIVIDUAL ASSETS ---
+            // CRYPTO (7 Assets)
+            {
+                id: 'BTC', label: 'BTC', subLabel: 'Bitcoin', category: 'CRYPTO', col: 0,
+                weight: 16, price: 96420.50, change: 2.84,
+                palette: makeCubePalette('#2596FF', '#0A66C2', '#054488', '#38BDF8'),
+                routes: { DESK: 0.45, PORTFOLIO: 0.35, POOL: 0.20 }
+            },
+            {
+                id: 'ETH', label: 'ETH', subLabel: 'Ethereum', category: 'CRYPTO', col: 0,
+                weight: 11, price: 3480.20, change: 3.12,
+                palette: makeCubePalette('#38BDF8', '#0284C7', '#0369A1', '#7DD3FC'),
+                routes: { DESK: 0.30, PORTFOLIO: 0.40, POOL: 0.30 }
+            },
+            {
+                id: 'SOL', label: 'SOL', subLabel: 'Solana', category: 'CRYPTO', col: 0,
+                weight: 7, price: 214.85, change: 5.64,
+                palette: makeCubePalette('#9333EA', '#6B21A8', '#4C1D95', '#C084FC'),
+                routes: { DESK: 0.50, PORTFOLIO: 0.25, POOL: 0.25 }
+            },
+            {
+                id: 'XRP', label: 'XRP', subLabel: 'Ripple', category: 'CRYPTO', col: 0,
+                weight: 5, price: 2.38, change: 1.92,
+                palette: makeCubePalette('#14B8A6', '#0F766E', '#115E59', '#5EEAD4'),
+                routes: { DESK: 0.35, PORTFOLIO: 0.25, POOL: 0.40 }
+            },
+            {
+                id: 'DOGE', label: 'DOGE', subLabel: 'Dogecoin', category: 'CRYPTO', col: 0,
+                weight: 3.5, price: 0.394, change: -1.45,
+                palette: makeCubePalette('#A855F7', '#7E22CE', '#581C87', '#D8B4FE'),
+                routes: { DESK: 0.65, PORTFOLIO: 0.15, POOL: 0.20 }
+            },
+            {
+                id: 'PEPE', label: 'PEPE', subLabel: 'Pepe', category: 'CRYPTO', col: 0,
+                weight: 2.2, price: 0.0000194, change: 8.40,
+                palette: makeCubePalette('#7C3AED', '#5B21B6', '#3B0764', '#A78BFA'),
+                routes: { DESK: 0.75, PORTFOLIO: 0.10, POOL: 0.15 }
+            },
+            {
+                id: 'SHIB', label: 'SHIB', subLabel: 'Shiba Inu', category: 'CRYPTO', col: 0,
+                weight: 2.0, price: 0.0000248, change: -0.82,
+                palette: makeCubePalette('#6366F1', '#4338CA', '#312E81', '#818CF8'),
+                routes: { DESK: 0.60, PORTFOLIO: 0.15, POOL: 0.25 }
+            },
 
-    function computeLayout() {
-      const rect = canvas.parentElement.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
-      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            // STOCK (2 Assets)
+            {
+                id: 'NVDA', label: 'NVDA', subLabel: 'NVIDIA Corp.', category: 'STOCK', col: 0,
+                weight: 14, price: 142.60, change: 4.18,
+                palette: makeCubePalette('#FF6B1A', '#EA580C', '#9A3412', '#FB923C'),
+                routes: { DESK: 0.55, PORTFOLIO: 0.35, POOL: 0.10 }
+            },
+            {
+                id: 'TSLA', label: 'TSLA', subLabel: 'Tesla Inc.', category: 'STOCK', col: 0,
+                weight: 10, price: 358.90, change: -1.24,
+                palette: makeCubePalette('#EF4444', '#DC2626', '#991B1B', '#F87171'),
+                routes: { DESK: 0.60, PORTFOLIO: 0.30, POOL: 0.10 }
+            },
 
-      const w = rect.width;
-      const h = rect.height;
-      const topPad = 24;
-      const bottomPad = 68;
-      const usableH = Math.max(260, h - topPad - bottomPad);
+            // GOLD (1 Asset)
+            {
+                id: 'GOLD', label: 'Gold', subLabel: 'XAU / Spot Gold', category: 'GOLD', col: 0,
+                weight: 12, price: 2684.50, change: 0.78,
+                palette: makeCubePalette('#FBBF24', '#D97706', '#92400E', '#FDE68A'),
+                routes: { DESK: 0.20, PORTFOLIO: 0.60, POOL: 0.20 }
+            },
 
-      const totalWeight = ASSETS.reduce((acc, a) => acc + a.weight, 0) || 1;
-      const leftX = Math.max(14, w * 0.04);
-      const leftW = Math.max(66, Math.min(110, w * 0.14));
+            // FX (2 Assets: USD 달러, JPY 엔화)
+            {
+                id: 'USD', label: 'USD 달러', subLabel: 'US Dollar Index', category: 'FX', col: 0,
+                weight: 11, price: 106.42, change: 0.34,
+                palette: makeCubePalette('#22C55E', '#15803D', '#14532D', '#4ADE80'),
+                routes: { DESK: 0.25, PORTFOLIO: 0.25, POOL: 0.50 }
+            },
+            {
+                id: 'JPY', label: 'JPY 엔화', subLabel: 'Japanese Yen', category: 'FX', col: 0,
+                weight: 6.3, price: 151.85, change: -0.52,
+                palette: makeCubePalette('#64748B', '#475569', '#1E293B', '#94A3B8'),
+                routes: { DESK: 0.30, PORTFOLIO: 0.20, POOL: 0.50 }
+            },
 
-      const rightW = Math.max(88, Math.min(148, w * 0.2));
-      const rightX = w - rightW - Math.max(14, w * 0.04);
+            // --- COLUMN 1: CATEGORY HUBS ---
+            {
+                id: 'HUB_CRYPTO', label: 'Crypto', subLabel: 'Digital Assets Hub', category: 'CRYPTO', col: 1,
+                isHub: true,
+                palette: makeCubePalette('#3B82F6', '#1D4ED8', '#1E3A8A', '#60A5FA')
+            },
+            {
+                id: 'HUB_STOCK', label: 'Stock', subLabel: 'Equities Hub', category: 'STOCK', col: 1,
+                isHub: true,
+                palette: makeCubePalette('#F97316', '#C2410C', '#7C2D12', '#FB923C')
+            },
+            {
+                id: 'HUB_GOLD', label: 'Gold', subLabel: 'Precious Metal Hub', category: 'GOLD', col: 1,
+                isHub: true,
+                palette: makeCubePalette('#F59E0B', '#B45309', '#78350F', '#FCD34D')
+            },
+            {
+                id: 'HUB_FX', label: 'FX', subLabel: 'Forex Liquidity Hub', category: 'FX', col: 1,
+                isHub: true,
+                palette: makeCubePalette('#10B981', '#047857', '#064E3B', '#34D399')
+            },
 
-      nodes = [];
-      links = [];
+            // --- COLUMN 2: DESTINATIONS (Matching Reference Right-Side Large Voxel Blocks) ---
+            {
+                id: 'DESK', label: 'Trading Desk', subLabel: 'Active Execution & Alpha', category: 'DEST', col: 2,
+                isDest: true,
+                palette: makeCubePalette('#FF7A1A', '#EA580C', '#9A3412', '#FDBA74')
+            },
+            {
+                id: 'PORTFOLIO', label: 'Portfolio', subLabel: 'Core Long-Term Vault', category: 'DEST', col: 2,
+                isDest: true,
+                palette: makeCubePalette('#10B981', '#059669', '#064E3B', '#6EE7B7')
+            },
+            {
+                id: 'POOL', label: 'Liquidity Pool', subLabel: 'Yield & Market Making', category: 'DEST', col: 2,
+                isDest: true,
+                palette: makeCubePalette('#1D63FF', '#1E40AF', '#172554', '#60A5FA')
+            }
+        ];
 
-      // 좌측 자산 블록 배치
-      const gap = 5;
-      const totalGaps = gap * (ASSETS.length - 1);
-      const blockAreaH = Math.max(120, usableH - totalGaps);
+        const nodeMap = {};
+        NODES_DATA.forEach(n => nodeMap[n.id] = n);
 
-      let curY = topPad + tiltY * 14;
-      const leftNodes = [];
+        // Pre-generate deterministic 3D isometric voxel clusters for each node
+        function generateVoxelCluster(node) {
+            const voxels = [];
+            let gx = 3, gy = 3, gz = 3;
+            if (node.isDest) {
+                gx = 5; gy = 4; gz = 4;
+            } else if (node.isHub) {
+                gx = 3; gy = 3; gz = 3;
+            } else {
+                gx = 3; gy = 2; gz = 3;
+            }
 
-      ASSETS.forEach((asset) => {
-        const ratio = asset.weight / totalWeight;
-        const bh = Math.max(20, ratio * blockAreaH);
-        const node = {
-          id: asset.id,
-          kind: "asset",
-          label: asset.label,
-          sublabel: `${(ratio * 100).toFixed(1)}%`,
-          category: asset.category,
-          color: asset.color,
-          samplePrice: asset.samplePrice,
-          weight: asset.weight,
-          ratio,
-          x: leftX + tiltX * 10,
-          y: curY,
-          w: leftW,
-          h: bh
-        };
-        nodes.push(node);
-        leftNodes.push(node);
-        curY += bh + gap;
-      });
+            // Deterministic pseudo-random based on node id
+            let seed = node.id.split('').reduce((acc, c) => acc + c.charCodeAt(0), 0);
+            const rand = () => {
+                seed = (seed * 9301 + 49297) % 233280;
+                return seed / 233280;
+            };
 
-      // 우측 목적지 블록 배치
-      const destGap = 18;
-      const destTotalH = usableH - destGap * (DESTS.length - 1);
-      let rY = topPad + tiltY * 14;
-      const rightNodes = [];
+            for (let x = 0; x < gx; x++) {
+                for (let y = 0; y < gy; y++) {
+                    for (let z = 0; z < gz; z++) {
+                        // Carve corners slightly to make organic 3D voxel cluster like the reference image
+                        const edgeDist = Math.abs(x - (gx - 1) / 2) + Math.abs(y - (gy - 1) / 2) + Math.abs(z - (gz - 1) / 2);
+                        const maxDist = (gx + gy + gz) * 0.44;
+                        if (edgeDist > maxDist && rand() > 0.35) continue;
 
-      DESTS.forEach((d) => {
-        const dh = Math.max(54, destTotalH * d.share);
-        const rNode = {
-          id: d.id,
-          kind: "dest",
-          label: d.label,
-          sublabel: `${Math.round(d.share * 100)}%`,
-          color: d.color,
-          share: d.share,
-          x: rightX - tiltX * 10,
-          y: rY,
-          w: rightW,
-          h: dh
-        };
-        nodes.push(rNode);
-        rightNodes.push(rNode);
-        rY += dh + destGap;
-      });
+                        // Accent voxels on Destinations (like orange cubes on Portfolio & Liquidity Pool in image)
+                        let customPalette = null;
+                        if (node.id === 'PORTFOLIO' && rand() > 0.86) {
+                            customPalette = makeCubePalette('#FF6B1A', '#EA580C', '#9A3412');
+                        } else if (node.id === 'POOL' && rand() > 0.87) {
+                            customPalette = makeCubePalette('#F97316', '#C2410C', '#7C2D12');
+                        }
 
-      // 좌 -> 우 흐름 링크 생성 (각 목적지 세로 슬롯 분배)
-      const destOffsets = rightNodes.map((rn) => rn.y + 8);
-      const leftOffsets = leftNodes.map((ln) => ln.y + 4);
+                        voxels.push({
+                            ix: x - gx / 2,
+                            iy: y - gy / 2,
+                            iz: z - gz / 2,
+                            palette: customPalette,
+                            phase: rand() * Math.PI * 2
+                        });
+                    }
+                }
+            }
 
-      leftNodes.forEach((ln, lIdx) => {
-        const totalLinkH = Math.max(6, ln.h - 8);
-        let lCursor = leftOffsets[lIdx];
+            // Add floating satellite micro-voxels around each block (signature detail from reference image)
+            const satellites = [];
+            const satCount = node.isDest ? 18 : (node.isHub ? 10 : 8);
+            for (let i = 0; i < satCount; i++) {
+                satellites.push({
+                    ox: (rand() - 0.5) * (node.isDest ? 110 : 68),
+                    oy: (rand() - 0.5) * (node.isDest ? 90 : 54),
+                    size: 2.5 + rand() * 3.5,
+                    phase: rand() * Math.PI * 2,
+                    speed: 0.8 + rand() * 1.4
+                });
+            }
 
-        rightNodes.forEach((rn, rIdx) => {
-          const flowVal = ln.weight * rn.share;
-          const bandH = Math.max(1.5, totalLinkH * rn.share);
-          const rBandH = Math.max(1.5, (rn.h - 16) * ln.ratio);
-
-          links.push({
-            sourceId: ln.id,
-            targetId: rn.id,
-            category: ln.category,
-            color: ln.color,
-            value: flowVal,
-            x0: ln.x + ln.w,
-            y0: lCursor + bandH / 2,
-            x1: rn.x,
-            y1: destOffsets[rIdx] + rBandH / 2,
-            thickness: Math.min(bandH, rBandH)
-          });
-
-          lCursor += bandH;
-          destOffsets[rIdx] += rBandH;
-        });
-      });
-
-      renderDestSummary();
-    }
-
-    function isHighlighted(item) {
-      const focus = hoveredNode ? hoveredNode.id : selectedId;
-      if (!focus) return true;
-      if (item.sourceId !== undefined) {
-        return item.sourceId === focus || item.targetId === focus;
-      }
-      if (item.id === focus) return true;
-      return links.some(
-        (l) => (l.sourceId === focus && l.targetId === item.id) || (l.targetId === focus && l.sourceId === item.id)
-      );
-    }
-
-    function render() {
-      if (animateFlow) {
-        time += 0.016;
-      }
-      computeLayout();
-
-      const rect = canvas.parentElement.getBoundingClientRect();
-      ctx.clearRect(0, 0, rect.width, rect.height);
-
-      // 생키 흐름 먼저 렌더
-      links.forEach((link) => {
-        drawFlowLink(link, isHighlighted(link), time);
-      });
-
-      // 복셀 노드 렌더
-      nodes.forEach((node) => {
-        const active = isHighlighted(node);
-        ctx.save();
-        ctx.globalAlpha = active ? 1 : 0.35;
-        drawVoxelBlock(node.x, node.y, node.w, node.h, node.color, node.label, node.sublabel, active && (hoveredNode?.id === node.id || selectedId === node.id));
-        ctx.restore();
-      });
-
-      requestAnimationFrame(render);
-    }
-
-    // UI 컨트롤 초기화
-    function renderDestSummary() {
-      const totalW = ASSETS.reduce((a, b) => a + b.weight, 0) || 1;
-      destSummary.innerHTML = DESTS.map((d) => {
-        const pct = Math.round(d.share * 100);
-        return `<div class="dest-pill"><span class="swatch" style="background:${d.color}"></span>${d.label} ${pct}%</div>`;
-      }).join("");
-    }
-
-    function buildAssetSliders() {
-      assetSliders.innerHTML = ASSETS.map((a) => `
-        <div class="asset-item">
-          <div class="asset-top">
-            <span><span class="swatch" style="display:inline-block;margin-right:6px;background:${a.color}"></span>${a.label} <span class="asset-meta">(${a.category})</span></span>
-            <span id="wVal_${a.id}">${a.weight}</span>
-          </div>
-          <input type="range" min="1" max="40" step="1" value="${a.weight}" data-asset="${a.id}" />
-        </div>
-      `).join("");
-
-      assetSliders.querySelectorAll("input[type='range']").forEach((inp) => {
-        inp.addEventListener("input", (e) => {
-          const id = e.target.dataset.asset;
-          const val = Number(e.target.value);
-          const target = ASSETS.find((x) => x.id === id);
-          if (target) {
-            target.weight = val;
-            document.getElementById("wVal_" + id).textContent = String(val);
-          }
-        });
-      });
-    }
-
-    function syncRouteSliders() {
-      const d = Math.round(DESTS[0].share * 100);
-      const p = Math.round(DESTS[1].share * 100);
-      const l = Math.round(DESTS[2].share * 100);
-      document.getElementById("rDesk").value = d;
-      document.getElementById("rPort").value = p;
-      document.getElementById("rPool").value = l;
-      document.getElementById("rDeskVal").textContent = d + "%";
-      document.getElementById("rPortVal").textContent = p + "%";
-      document.getElementById("rPoolVal").textContent = l + "%";
-    }
-
-    function normalizeRoutes(changedIdx, newVal) {
-      const total = 100;
-      const clamped = Math.max(0, Math.min(total, newVal));
-      const rem = total - clamped;
-      const others = [0, 1, 2].filter((i) => i !== changedIdx);
-      const otherSum = DESTS[others[0]].share + DESTS[others[1]].share;
-
-      DESTS[changedIdx].share = clamped / 100;
-      if (otherSum <= 0) {
-        DESTS[others[0]].share = (rem / 2) / 100;
-        DESTS[others[1]].share = (rem - rem / 2) / 100;
-      } else {
-        const s0 = Math.round((rem * DESTS[others[0]].share) / otherSum);
-        const s1 = rem - s0;
-        DESTS[others[0]].share = s0 / 100;
-        DESTS[others[1]].share = s1 / 100;
-      }
-      syncRouteSliders();
-    }
-
-    document.getElementById("rDesk").addEventListener("input", (e) => normalizeRoutes(0, Number(e.target.value)));
-    document.getElementById("rPort").addEventListener("input", (e) => normalizeRoutes(1, Number(e.target.value)));
-    document.getElementById("rPool").addEventListener("input", (e) => normalizeRoutes(2, Number(e.target.value)));
-
-    document.querySelectorAll("[data-preset]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const key = btn.dataset.preset;
-        const preset = PRESETS[key];
-        if (!preset) return;
-        ASSETS.forEach((a) => {
-          if (preset.weights[a.id] !== undefined) a.weight = preset.weights[a.id];
-        });
-        DESTS[0].share = preset.routes[0] / 100;
-        DESTS[1].share = preset.routes[1] / 100;
-        DESTS[2].share = preset.routes[2] / 100;
-        buildAssetSliders();
-        syncRouteSliders();
-      });
-    });
-
-    toggleFlowBtn.addEventListener("click", () => {
-      animateFlow = !animateFlow;
-      toggleFlowBtn.classList.toggle("active", animateFlow);
-    });
-
-    toggleDrawerBtn.addEventListener("click", () => {
-      drawer.classList.toggle("open");
-    });
-
-    closeDrawerBtn.addEventListener("click", () => {
-      drawer.classList.remove("open");
-    });
-
-    // 포인터 인터랙션 (호버 / 클릭 / 드래그 틸트)
-    function hitTest(clientX, clientY) {
-      const rect = canvas.getBoundingClientRect();
-      const px = clientX - rect.left;
-      const py = clientY - rect.top;
-      for (let i = nodes.length - 1; i >= 0; i--) {
-        const n = nodes[i];
-        if (px >= n.x && px <= n.x + n.w && py >= n.y && py <= n.y + n.h) {
-          return n;
+            node.voxels = voxels;
+            node.satellites = satellites;
         }
-      }
-      return null;
-    }
 
-    function showTooltip(node, clientX, clientY) {
-      if (!node) {
-        tooltip.style.display = "none";
-        return;
-      }
-      const totalW = ASSETS.reduce((a, b) => a + b.weight, 0) || 1;
-      let rowsHtml = "";
-      if (node.kind === "asset") {
-        const pct = ((node.weight / totalW) * 100).toFixed(1);
-        rowsHtml = `
-          <div class="tooltip-row"><span>분류</span><span class="tooltip-val">${node.category}</span></div>
-          <div class="tooltip-row"><span>기준/시세</span><span class="tooltip-val">${node.samplePrice}</span></div>
-          <div class="tooltip-row"><span>포트폴리오 비중</span><span class="tooltip-val">${pct}%</span></div>
-        `;
-      } else {
-        rowsHtml = `
-          <div class="tooltip-row"><span>라우팅 비율</span><span class="tooltip-val">${Math.round(node.share * 100)}%</span></div>
-          <div class="tooltip-row"><span>연결 자산</span><span class="tooltip-val">${ASSETS.length}개 전 자산</span></div>
-        `;
-      }
+        NODES_DATA.forEach(generateVoxelCluster);
 
-      tooltip.innerHTML = `
-        <div class="tooltip-title"><span>${node.label}</span><span>${node.sublabel || ""}</span></div>
-        ${rowsHtml}
-      `;
-      tooltip.style.display = "block";
-      const pad = 14;
-      const tx = Math.min(window.innerWidth - 250, Math.max(10, clientX + pad));
-      const ty = Math.min(window.innerHeight - 130, Math.max(10, clientY + pad));
-      tooltip.style.left = tx + "px";
-      tooltip.style.top = ty + "px";
-    }
+        // Compute normalized weights, capital allocations, and flow links
+        const BASE_AUM = 124850000;
+        let links = [];
 
-    canvas.addEventListener("pointerdown", (e) => {
-      isDragging = true;
-      dragStart = { x: e.clientX, y: e.clientY };
-      const hit = hitTest(e.clientX, e.clientY);
-      if (hit) {
-        selectedId = selectedId === hit.id ? null : hit.id;
-        showTooltip(hit, e.clientX, e.clientY);
-      } else {
-        selectedId = null;
-        showTooltip(null);
-      }
-    });
+        function computeSankeyGraph() {
+            const assets = NODES_DATA.filter(n => n.col === 0);
+            const totalWeight = assets.reduce((sum, a) => sum + a.weight, 0) || 1;
 
-    canvas.addEventListener("pointermove", (e) => {
-      const hit = hitTest(e.clientX, e.clientY);
-      hoveredNode = hit;
-      canvas.style.cursor = hit ? "pointer" : (isDragging ? "grabbing" : "grab");
-      if (hit) {
-        showTooltip(hit, e.clientX, e.clientY);
-      } else if (!isDragging) {
-        showTooltip(null);
-      }
+            // Reset hub & destination totals
+            ['HUB_CRYPTO', 'HUB_STOCK', 'HUB_GOLD', 'HUB_FX', 'DESK', 'PORTFOLIO', 'POOL'].forEach(id => {
+                nodeMap[id].share = 0;
+                nodeMap[id].capital = 0;
+                nodeMap[id].routes = { DESK: 0, PORTFOLIO: 0, POOL: 0 };
+            });
 
-      if (isDragging) {
-        const dx = (e.clientX - dragStart.x) / 140;
-        const dy = (e.clientY - dragStart.y) / 140;
-        tiltX = Math.max(-1, Math.min(1, dx));
-        tiltY = Math.max(-1, Math.min(1, dy));
-      }
-    });
+            assets.forEach(a => {
+                a.share = a.weight / totalWeight;
+                a.capital = a.share * BASE_AUM;
 
-    window.addEventListener("pointerup", () => {
-      isDragging = false;
-      tiltX *= 0.4;
-      tiltY *= 0.4;
-    });
+                const hubId = 'HUB_' + a.category;
+                const hub = nodeMap[hubId];
+                hub.share += a.share;
+                hub.capital += a.capital;
 
-    buildAssetSliders();
-    syncRouteSliders();
-    requestAnimationFrame(render);
-  </script>
+                ['DESK', 'PORTFOLIO', 'POOL'].forEach(destId => {
+                    const r = a.routes[destId] || 0;
+                    hub.routes[destId] += a.share * r;
+                    nodeMap[destId].share += a.share * r;
+                    nodeMap[destId].capital += a.capital * r;
+                });
+            });
+
+            // Normalize hub route proportions
+            ['HUB_CRYPTO', 'HUB_STOCK', 'HUB_GOLD', 'HUB_FX'].forEach(hubId => {
+                const hub = nodeMap[hubId];
+                if (hub.share > 0) {
+                    hub.routes.DESK /= hub.share;
+                    hub.routes.PORTFOLIO /= hub.share;
+                    hub.routes.POOL /= hub.share;
+                }
+            });
+
+            // Build Sankey Links: Stage 1 (Asset -> Hub) & Stage 2 (Hub -> Destination)
+            const newLinks = [];
+            assets.forEach(a => {
+                const hubId = 'HUB_' + a.category;
+                newLinks.push({
+                    id: `${a.id}->${hubId}`,
+                    source: a,
+                    target: nodeMap[hubId],
+                    share: a.share,
+                    capital: a.capital,
+                    colorTop: a.palette.top,
+                    colorMid: a.palette.left,
+                    colorDeep: a.palette.right,
+                    stage: 1
+                });
+            });
+
+            ['HUB_CRYPTO', 'HUB_STOCK', 'HUB_GOLD', 'HUB_FX'].forEach(hubId => {
+                const hub = nodeMap[hubId];
+                ['DESK', 'PORTFOLIO', 'POOL'].forEach(destId => {
+                    const dest = nodeMap[destId];
+                    const flowShare = hub.share * (hub.routes[destId] || 0);
+                    if (flowShare > 0.001) {
+                        newLinks.push({
+                            id: `${hubId}->${destId}`,
+                            source: hub,
+                            target: dest,
+                            share: flowShare,
+                            capital: flowShare * BASE_AUM,
+                            colorTop: hub.palette.top,
+                            colorMid: dest.palette.top,
+                            colorDeep: hub.palette.right,
+                            stage: 2
+                        });
+                    }
+                });
+            });
+
+            links = newLinks;
+            layoutNodes();
+            updateKPIBadges();
+        }
+
+        // Responsive 3-Column Isometric Layout
+        function layoutNodes() {
+            const topPad = 88;
+            const botPad = 68;
+            const usableH = Math.max(420, height - topPad - botPad);
+
+            const col0X = width < 640 ? width * 0.16 : width * 0.17;
+            const col1X = width < 640 ? width * 0.49 : width * 0.49;
+            const col2X = width < 640 ? width * 0.83 : width * 0.82;
+
+            // Column 0: 12 Individual Assets grouped cleanly from top to bottom
+            const col0Nodes = NODES_DATA.filter(n => n.col === 0);
+            const step0 = usableH / (col0Nodes.length + 0.5);
+            col0Nodes.forEach((n, idx) => {
+                // Slight organic stagger matching the reference image's isometric cascade
+                const staggerX = (idx % 2 === 0 ? -14 : 16) * (width < 640 ? 0.4 : 1);
+                n.x = col0X + staggerX;
+                n.y = topPad + step0 * (idx + 0.75);
+                n.radius = width < 640 ? 22 : 28;
+            });
+
+            // Column 1: 4 Category Hubs positioned at weighted vertical centers of their assets
+            const hubs = ['HUB_CRYPTO', 'HUB_STOCK', 'HUB_GOLD', 'HUB_FX'];
+            const hubOffsets = [0.24, 0.55, 0.73, 0.89];
+            hubs.forEach((id, idx) => {
+                const n = nodeMap[id];
+                n.x = col1X + (idx % 2 === 0 ? -10 : 12);
+                n.y = topPad + usableH * hubOffsets[idx];
+                n.radius = width < 640 ? 28 : 36;
+            });
+
+            // Column 2: 3 Large Destination Voxel Clusters
+            const dests = ['DESK', 'PORTFOLIO', 'POOL'];
+            const destOffsets = [0.23, 0.53, 0.82];
+            dests.forEach((id, idx) => {
+                const n = nodeMap[id];
+                n.x = col2X;
+                n.y = topPad + usableH * destOffsets[idx];
+                n.radius = width < 640 ? 38 : 52;
+            });
+        }
+
+        // Particle System for Flowing Voxel Cubes along Sankey Ribbons
+        const particles = [];
+        const MAX_PARTICLES = 420;
+
+        function initParticles() {
+            particles.length = 0;
+            for (let i = 0; i < MAX_PARTICLES; i++) {
+                particles.push(createParticle(Math.random()));
+            }
+        }
+
+        function createParticle(initialT = 0) {
+            // Pick link weighted by share
+            const totalShare = links.reduce((s, l) => s + l.share, 0) || 1;
+            let r = Math.random() * totalShare;
+            let chosen = links[0];
+            for (let l of links) {
+                r -= l.share;
+                if (r <= 0) {
+                    chosen = l;
+                    break;
+                }
+            }
+            return {
+                link: chosen,
+                t: initialT,
+                offsetRatio: (Math.random() - 0.5) * 0.85,
+                size: 3.2 + Math.random() * 4.5,
+                speed: 0.0028 + Math.random() * 0.0032,
+                wobble: Math.random() * Math.PI * 2
+            };
+        }
+
+        // Cubic Bezier Helper
+        function getBezierPoint(p0, p1, p2, p3, t) {
+            const mt = 1 - t;
+            const mt2 = mt * mt;
+            const t2 = t * t;
+            return {
+                x: mt2 * mt * p0.x + 3 * mt2 * t * p1.x + 3 * mt * t2 * p2.x + t2 * t * p3.x,
+                y: mt2 * mt * p0.y + 3 * mt2 * t * p1.y + 3 * mt * t2 * p2.y + t2 * t * p3.y
+            };
+        }
+
+        // Draw a single crisp 3D Isometric Cube at (cx, cy)
+        function drawIsoCube(cx, cy, size, palette, alpha = 1) {
+            const w = size;
+            const h = size * 0.56;
+            const d = size * 0.64;
+
+            ctx.save();
+            ctx.globalAlpha = alpha;
+
+            // Top Face
+            ctx.beginPath();
+            ctx.moveTo(cx, cy - h);
+            ctx.lineTo(cx + w, cy);
+            ctx.lineTo(cx, cy + h);
+            ctx.lineTo(cx - w, cy);
+            ctx.closePath();
+            ctx.fillStyle = palette.top;
+            ctx.fill();
+
+            // Left Face
+            ctx.beginPath();
+            ctx.moveTo(cx - w, cy);
+            ctx.lineTo(cx, cy + h);
+            ctx.lineTo(cx, cy + h + d);
+            ctx.lineTo(cx - w, cy + d);
+            ctx.closePath();
+            ctx.fillStyle = palette.left;
+            ctx.fill();
+
+            // Right Face
+            ctx.beginPath();
+            ctx.moveTo(cx + w, cy);
+            ctx.lineTo(cx, cy + h);
+            ctx.lineTo(cx, cy + h + d);
+            ctx.lineTo(cx + w, cy + d);
+            ctx.closePath();
+            ctx.fillStyle = palette.right;
+            ctx.fill();
+
+            // Subtle crisp edge highlight
+            ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+            ctx.lineWidth = 0.6;
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        // Check if a node or link is highlighted based on current hover
+        function isNodeHighlighted(node) {
+            if (!hoveredNodeId) return true;
+            if (node.id === hoveredNodeId) return true;
+            const hovered = nodeMap[hoveredNodeId];
+            if (!hovered) return true;
+
+            if (hovered.col === 0) {
+                return node.id === 'HUB_' + hovered.category || node.col === 2;
+            }
+            if (hovered.col === 1) {
+                return node.category === hovered.category || node.col === 2;
+            }
+            if (hovered.col === 2) {
+                return true;
+            }
+            return false;
+        }
+
+        function isLinkHighlighted(link) {
+            if (!hoveredNodeId) return true;
+            const hovered = nodeMap[hoveredNodeId];
+            if (!hovered) return true;
+
+            if (link.source.id === hovered.id || link.target.id === hovered.id) return true;
+            if (hovered.col === 0 && link.source.id === 'HUB_' + hovered.category) return true;
+            if (hovered.col === 1 && link.target.id === hovered.id) return true;
+            if (hovered.col === 2 && link.stage === 1) {
+                // Highlight stage 1 links feeding into hubs that feed this destination
+                const routeShare = link.source.routes ? (link.source.routes[hovered.id] || 0) : 0;
+                return routeShare > 0.15;
+            }
+            return false;
+        }
+
+        // Main Render Loop
+        function render() {
+            animTime += 0.016 * flowSpeedMultiplier;
+            ctx.clearRect(0, 0, width, height);
+
+            // 1. Draw Curved Sankey Voxel Ribbons
+            links.forEach(link => {
+                const active = isLinkHighlighted(link);
+                const alpha = hoveredNodeId ? (active ? 0.68 : 0.08) : 0.42;
+                const ribbonThickness = Math.max(4, Math.min(34, link.share * 145));
+
+                const p0 = { x: link.source.x + 14, y: link.source.y };
+                const p3 = { x: link.target.x - 14, y: link.target.y };
+                const dx = (p3.x - p0.x) * 0.52;
+                const p1 = { x: p0.x + dx, y: p0.y };
+                const p2 = { x: p3.x - dx, y: p3.y };
+
+                ctx.save();
+                const grad = ctx.createLinearGradient(p0.x, p0.y, p3.x, p3.y);
+                grad.addColorStop(0, link.colorTop);
+                grad.addColorStop(0.5, link.colorMid);
+                grad.addColorStop(1, link.colorDeep);
+
+                ctx.strokeStyle = grad;
+                ctx.lineWidth = ribbonThickness;
+                ctx.lineCap = 'round';
+                ctx.globalAlpha = alpha;
+
+                ctx.beginPath();
+                ctx.moveTo(p0.x, p0.y);
+                ctx.bezierCurveTo(p1.x, p1.y, p2.x, p2.y, p3.x, p3.y);
+                ctx.stroke();
+
+                // Inner bright core strand for depth
+                ctx.lineWidth = Math.max(1.5, ribbonThickness * 0.28);
+                ctx.globalAlpha = active ? 0.55 : 0.06;
+                ctx.strokeStyle = '#FFFFFF';
+                ctx.stroke();
+                ctx.restore();
+            });
+
+            // 2. Update & Draw Flowing 3D Voxel Particles along Ribbons
+            for (let i = 0; i < particles.length; i++) {
+                const p = particles[i];
+                if (!p.link) {
+                    particles[i] = createParticle(Math.random());
+                    continue;
+                }
+
+                if (isLiveSim) {
+                    p.t += p.speed * flowSpeedMultiplier * (0.7 + p.link.share * 2.5);
+                }
+                if (p.t >= 1) {
+                    particles[i] = createParticle(0);
+                    continue;
+                }
+
+                const active = isLinkHighlighted(p.link);
+                if (hoveredNodeId && !active) continue;
+
+                const ribbonThickness = Math.max(4, Math.min(32, p.link.share * 140));
+                const p0 = { x: p.link.source.x + 12, y: p.link.source.y };
+                const p3 = { x: p.link.target.x - 12, y: p.link.target.y };
+                const dx = (p3.x - p0.x) * 0.52;
+                const p1 = { x: p0.x + dx, y: p0.y };
+                const p2 = { x: p3.x - dx, y: p3.y };
+
+                const pt = getBezierPoint(p0, p1, p2, p3, p.t);
+                const spreadY = p.offsetRatio * ribbonThickness * 0.78 + Math.sin(animTime * 3 + p.wobble) * 2.2;
+
+                const cubePalette = {
+                    top: p.t < 0.5 ? p.link.colorTop : p.link.colorMid,
+                    left: p.link.colorMid,
+                    right: p.link.colorDeep
+                };
+
+                drawIsoCube(pt.x, pt.y + spreadY, p.size, cubePalette, active ? 0.95 : 0.2);
+            }
+
+            // 3. Draw 3D Voxel Block Clusters for Every Node (Sorted by Y for proper isometric overlap)
+            const sortedNodes = [...NODES_DATA].sort((a, b) => a.y - b.y);
+
+            sortedNodes.forEach(node => {
+                const active = isNodeHighlighted(node);
+                const isHovered = hoveredNodeId === node.id;
+                const isSelected = selectedNodeId === node.id;
+                const alpha = hoveredNodeId ? (active ? 1 : 0.28) : 1;
+
+                const baseScale = node.isDest ? (width < 640 ? 7.2 : 9.5) : (node.isHub ? (width < 640 ? 6.5 : 8.2) : (width < 640 ? 5.6 : 7.0));
+                const hoverBoost = isHovered ? 1.12 : 1.0;
+                const cubeSize = baseScale * hoverBoost;
+
+                // Subtle soft floor shadow on light studio background
+                ctx.save();
+                ctx.globalAlpha = isDark ? 0.35 * alpha : 0.12 * alpha;
+                ctx.fillStyle = isDark ? '#000000' : '#0f172a';
+                ctx.beginPath();
+                ctx.ellipse(node.x, node.y + cubeSize * 2.5, cubeSize * 2.8, cubeSize * 1.1, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+
+                // Draw Satellite Floating Voxels around cluster
+                node.satellites.forEach(sat => {
+                    const floatY = Math.sin(animTime * sat.speed + sat.phase) * 3.5;
+                    drawIsoCube(
+                        node.x + sat.ox * (width < 640 ? 0.65 : 1),
+                        node.y + sat.oy * (width < 640 ? 0.65 : 1) + floatY,
+                        sat.size,
+                        node.palette,
+                        alpha * 0.85
+                    );
+                });
+
+                // Sort cluster voxels back-to-front in isometric space (ix + iy + iz)
+                const sortedVoxels = [...node.voxels].sort((a, b) => (a.ix + a.iy + a.iz) - (b.ix + b.iy + b.iz));
+
+                sortedVoxels.forEach(v => {
+                    const isoX = (v.ix - v.iz) * cubeSize * 0.96;
+                    const isoY = (v.ix + v.iz) * cubeSize * 0.52 - v.iy * cubeSize * 0.88;
+                    const pulse = isHovered ? Math.sin(animTime * 5 + v.phase) * 1.5 : 0;
+                    drawIsoCube(
+                        node.x + isoX,
+                        node.y + isoY + pulse,
+                        cubeSize,
+                        v.palette || node.palette,
+                        alpha
+                    );
+                });
+
+                // Draw Selection Ring if active in Inspector
+                if (isSelected) {
+                    ctx.save();
+                    ctx.strokeStyle = isDark ? '#38BDF8' : '#2563EB';
+                    ctx.lineWidth = 2;
+                    ctx.setLineDash([4, 4]);
+                    ctx.beginPath();
+                    ctx.arc(node.x, node.y, node.radius + 10, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                // Draw Crisp Bold White 3D Typography Label on top of Voxel Block (matching reference image)
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                const fontSize = node.isDest ? (width < 640 ? 12 : 16) : (node.isHub ? (width < 640 ? 11 : 14) : (width < 640 ? 10 : 12));
+                ctx.font = `900 ${fontSize}px 'Inter', 'Noto Sans KR', sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+
+                // Strong dark drop shadow for white text legibility just like reference blocks
+                ctx.shadowColor = 'rgba(0, 0, 0, 0.72)';
+                ctx.shadowBlur = 6;
+                ctx.shadowOffsetX = 0;
+                ctx.shadowOffsetY = 2;
+
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillText(node.label, node.x, node.y - 2);
+
+                // Share percentage sub-tag
+                const pctText = ((node.share || 0) * 100).toFixed(1) + '%';
+                ctx.font = `700 ${Math.max(8, fontSize - 4)}px 'Inter', sans-serif`;
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+                ctx.fillText(pctText, node.x, node.y + fontSize * 0.88);
+                ctx.restore();
+            });
+
+            requestAnimationFrame(render);
+        }
+
+        // Hit-testing for Hover & Click on 3D Voxel Clusters
+        function getNodeAtPosition(mx, my) {
+            for (let i = NODES_DATA.length - 1; i >= 0; i--) {
+                const n = NODES_DATA[i];
+                const dx = mx - n.x;
+                const dy = my - n.y;
+                if (dx * dx + dy * dy <= (n.radius + 8) * (n.radius + 8)) {
+                    return n;
+                }
+            }
+            return null;
+        }
+
+        canvas.addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const mx = e.clientX - rect.left;
+            const my = e.clientY - rect.top;
+            const hit = getNodeAtPosition(mx, my);
+
+            if (hit) {
+                hoveredNodeId = hit.id;
+                canvas.style.cursor = 'pointer';
+                showTooltip(hit, e.clientX, e.clientY);
+            } else {
+                hoveredNodeId = null;
+                canvas.style.cursor = 'grab';
+                hideTooltip();
+            }
+        });
+
+        canvas.addEventListener('mouseleave', () => {
+            hoveredNodeId = null;
+            hideTooltip();
+        });
+
+        canvas.addEventListener('click', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const mx = e.clientX - rect.left;
+            const my = e.clientY - rect.top;
+            const hit = getNodeAtPosition(mx, my);
+            if (hit) {
+                selectedNodeId = hit.id;
+                renderInspector();
+                switchDrawerTab('inspect');
+                toggleDrawer(true);
+            }
+        });
+
+        // Touch support for mobile taps
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.touches.length > 0) {
+                const touch = e.touches[0];
+                const rect = canvas.getBoundingClientRect();
+                const hit = getNodeAtPosition(touch.clientX - rect.left, touch.clientY - rect.top);
+                if (hit) {
+                    hoveredNodeId = hit.id;
+                    selectedNodeId = hit.id;
+                    showTooltip(hit, touch.clientX, touch.clientY);
+                    renderInspector();
+                } else {
+                    hoveredNodeId = null;
+                    hideTooltip();
+                }
+            }
+        }, { passive: true });
+
+        // Floating Tooltip Logic
+        function showTooltip(node, clientX, clientY) {
+            const tt = document.getElementById('hover-tooltip');
+            tt.classList.remove('hidden');
+
+            document.getElementById('tt-color').style.backgroundColor = node.palette.top;
+            document.getElementById('tt-title').textContent = node.label;
+            document.getElementById('tt-sub').textContent = node.subLabel || node.category;
+
+            const changeEl = document.getElementById('tt-change');
+            if (node.change !== undefined) {
+                const isPos = node.change >= 0;
+                changeEl.textContent = (isPos ? '+' : '') + node.change.toFixed(2) + '%';
+                changeEl.className = `px-2 py-0.5 rounded-lg text-[11px] font-extrabold ${isPos ? 'bg-emerald-500/15 text-emerald-600' : 'bg-rose-500/15 text-rose-600'}`;
+            } else {
+                changeEl.textContent = node.isDest ? 'DESTINATION' : 'CATEGORY HUB';
+                changeEl.className = 'px-2 py-0.5 rounded-lg text-[10px] font-extrabold bg-blue-500/15 text-blue-600';
+            }
+
+            const priceEl = document.getElementById('tt-price');
+            if (node.price !== undefined) {
+                priceEl.textContent = node.price < 0.01 ? '$' + node.price.toFixed(7) : '$' + node.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            } else {
+                priceEl.textContent = 'Aggregated Pool';
+            }
+
+            const capM = ((node.capital || 0) / 1e6).toFixed(2);
+            const pct = ((node.share || 0) * 100).toFixed(1);
+            document.getElementById('tt-alloc').textContent = `$${capM}M (${pct}%)`;
+
+            const routesEl = document.getElementById('tt-routes');
+            if (node.routes) {
+                routesEl.innerHTML = `
+                    <div class="flex justify-between text-slate-500"><span>Trading Desk</span><span class="font-bold text-orange-600">${Math.round(node.routes.DESK * 100)}%</span></div>
+                    <div class="flex justify-between text-slate-500"><span>Portfolio</span><span class="font-bold text-emerald-600">${Math.round(node.routes.PORTFOLIO * 100)}%</span></div>
+                    <div class="flex justify-between text-slate-500"><span>Liquidity Pool</span><span class="font-bold text-blue-600">${Math.round(node.routes.POOL * 100)}%</span></div>
+                `;
+            } else {
+                routesEl.innerHTML = `<div class="text-slate-400">클릭하여 상세 유동성 라우팅 확인</div>`;
+            }
+
+            // Keep tooltip inside viewport
+            const ttRect = tt.getBoundingClientRect();
+            let left = clientX + 16;
+            let top = clientY + 16;
+            if (left + ttRect.width > width - 12) left = clientX - ttRect.width - 16;
+            if (top + ttRect.height > height - 12) top = clientY - ttRect.height - 16;
+            tt.style.left = Math.max(12, left) + 'px';
+            tt.style.top = Math.max(12, top) + 'px';
+        }
+
+        function hideTooltip() {
+            document.getElementById('hover-tooltip').classList.add('hidden');
+        }
+
+        // UI & Drawer Controls
+        function toggleDrawer(forceState) {
+            drawerOpen = typeof forceState === 'boolean' ? forceState : !drawerOpen;
+            const drawer = document.getElementById('control-drawer');
+            drawer.style.transform = drawerOpen ? 'translateX(0)' : 'translateX(380px)';
+        }
+
+        function switchDrawerTab(tab) {
+            activeTab = tab;
+            const panelAlloc = document.getElementById('panel-alloc');
+            const panelInspect = document.getElementById('panel-inspect');
+            const tabAlloc = document.getElementById('tab-alloc');
+            const tabInspect = document.getElementById('tab-inspect');
+
+            if (tab === 'alloc') {
+                panelAlloc.classList.remove('hidden');
+                panelInspect.classList.add('hidden');
+                tabAlloc.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-slate-900 text-white transition';
+                tabInspect.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-500 hover:bg-slate-100 transition';
+            } else {
+                panelAlloc.classList.add('hidden');
+                panelInspect.classList.remove('hidden');
+                tabInspect.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-slate-900 text-white transition';
+                tabAlloc.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-500 hover:bg-slate-100 transition';
+                renderInspector();
+            }
+        }
+
+        // Build Allocation Sliders in Side Drawer
+        function renderSliders() {
+            const container = document.getElementById('asset-sliders-container');
+            const categories = [
+                { key: 'CRYPTO', title: 'CRYPTO (가상자산)', badge: 'bg-indigo-500/10 text-indigo-600' },
+                { key: 'STOCK', title: 'STOCK (미국 주식)', badge: 'bg-orange-500/10 text-orange-600' },
+                { key: 'GOLD', title: 'GOLD (원자재)', badge: 'bg-amber-500/10 text-amber-600' },
+                { key: 'FX', title: 'FX (외환 달러/엔화)', badge: 'bg-emerald-500/10 text-emerald-600' }
+            ];
+
+            container.innerHTML = categories.map(cat => {
+                const items = NODES_DATA.filter(n => n.col === 0 && n.category === cat.key);
+                const rows = items.map(item => `
+                    <div class="space-y-1">
+                        <div class="flex items-center justify-between text-xs">
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-sm" style="background:${item.palette.top}"></span>
+                                <span class="font-bold">${item.label}</span>
+                            </div>
+                            <span id="slider-val-${item.id}" class="font-extrabold tabular-nums text-blue-600">${((item.share || 0) * 100).toFixed(1)}%</span>
+                        </div>
+                        <input type="range" min="0.5" max="30" step="0.5" value="${item.weight}" class="w-full"
+                               oninput="updateAssetWeight('${item.id}', this.value)">
+                    </div>
+                `).join('');
+
+                return `
+                    <div class="p-3 rounded-xl border border-slate-200/70 bg-slate-50/50 space-y-2.5">
+                        <div class="text-[11px] font-extrabold tracking-wide px-2 py-0.5 rounded-md inline-block ${cat.badge}">${cat.title}</div>
+                        ${rows}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateAssetWeight(id, val) {
+            nodeMap[id].weight = parseFloat(val);
+            computeSankeyGraph();
+            NODES_DATA.filter(n => n.col === 0).forEach(n => {
+                const el = document.getElementById('slider-val-' + n.id);
+                if (el) el.textContent = ((n.share || 0) * 100).toFixed(1) + '%';
+            });
+            if (selectedNodeId === id) renderInspector();
+        }
+
+        // Render Node Inspector & Destination Routing Editor
+        function renderInspector() {
+            const node = nodeMap[selectedNodeId] || nodeMap['BTC'];
+            const container = document.getElementById('inspector-content');
+            const capM = ((node.capital || 0) / 1e6).toFixed(2);
+            const pct = ((node.share || 0) * 100).toFixed(1);
+
+            let routingHtml = '';
+            if (node.col === 0 && node.routes) {
+                routingHtml = `
+                    <div class="p-3 rounded-xl border border-slate-200/80 space-y-3">
+                        <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Destination Routing Split</div>
+                        <div class="space-y-2 text-xs">
+                            <div>
+                                <div class="flex justify-between font-bold mb-1">
+                                    <span class="text-orange-600">Trading Desk</span>
+                                    <span>${Math.round(node.routes.DESK * 100)}%</span>
+                                </div>
+                                <input type="range" min="0" max="100" value="${Math.round(node.routes.DESK * 100)}" class="w-full"
+                                       oninput="updateNodeRoute('${node.id}', 'DESK', this.value)">
+                            </div>
+                            <div>
+                                <div class="flex justify-between font-bold mb-1">
+                                    <span class="text-emerald-600">Portfolio Vault</span>
+                                    <span>${Math.round(node.routes.PORTFOLIO * 100)}%</span>
+                                </div>
+                                <input type="range" min="0" max="100" value="${Math.round(node.routes.PORTFOLIO * 100)}" class="w-full"
+                                       oninput="updateNodeRoute('${node.id}', 'PORTFOLIO', this.value)">
+                            </div>
+                            <div>
+                                <div class="flex justify-between font-bold mb-1">
+                                    <span class="text-blue-600">Liquidity Pool</span>
+                                    <span>${Math.round(node.routes.POOL * 100)}%</span>
+                                </div>
+                                <input type="range" min="0" max="100" value="${Math.round(node.routes.POOL * 100)}" class="w-full"
+                                       oninput="updateNodeRoute('${node.id}', 'POOL', this.value)">
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = `
+                <div class="p-3.5 rounded-2xl border border-slate-200/80 bg-gradient-to-br from-slate-50 to-white space-y-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl shadow-md flex items-center justify-center text-white font-black text-xs" style="background:${node.palette.top}">
+                            ${node.label.slice(0, 4)}
+                        </div>
+                        <div>
+                            <div class="text-base font-black">${node.label}</div>
+                            <div class="text-xs text-slate-500">${node.subLabel || node.category}</div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 text-xs">
+                        <div class="p-2 rounded-xl bg-slate-100/70">
+                            <div class="text-[10px] text-slate-400">Allocated Capital</div>
+                            <div class="font-black text-sm">$${capM}M</div>
+                        </div>
+                        <div class="p-2 rounded-xl bg-slate-100/70">
+                            <div class="text-[10px] text-slate-400">Total Share</div>
+                            <div class="font-black text-sm text-blue-600">${pct}%</div>
+                        </div>
+                    </div>
+                </div>
+                ${routingHtml}
+                <div class="p-3 rounded-xl border border-slate-200/80 space-y-2">
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Simulated Orderbook Depth</div>
+                    <div class="space-y-1 text-[11px] font-mono">
+                        <div class="flex justify-between text-rose-500"><span>ASK +0.15%</span><span>$1,420,500</span></div>
+                        <div class="flex justify-between text-rose-500"><span>ASK +0.05%</span><span>$890,200</span></div>
+                        <div class="my-1 border-y border-slate-200 py-1 text-center font-bold text-slate-700">
+                            MID: ${node.price ? '$' + node.price.toLocaleString() : 'INDEX'}
+                        </div>
+                        <div class="flex justify-between text-emerald-600"><span>BID -0.05%</span><span>$945,000</span></div>
+                        <div class="flex justify-between text-emerald-600"><span>BID -0.15%</span><span>$1,680,400</span></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function updateNodeRoute(nodeId, targetKey, newPct) {
+            const node = nodeMap[nodeId];
+            if (!node || !node.routes) return;
+            const val = Math.max(0, Math.min(1, parseInt(newPct, 10) / 100));
+            const others = ['DESK', 'PORTFOLIO', 'POOL'].filter(k => k !== targetKey);
+            const rem = 1 - val;
+            const prevOtherSum = (node.routes[others[0]] + node.routes[others[1]]) || 1;
+            node.routes[targetKey] = val;
+            node.routes[others[0]] = rem * (node.routes[others[0]] / prevOtherSum);
+            node.routes[others[1]] = rem * (node.routes[others[1]] / prevOtherSum);
+            computeSankeyGraph();
+            renderInspector();
+        }
+
+        // Presets
+        function applyPreset(type) {
+            const presets = {
+                balanced: { BTC: 16, ETH: 11, SOL: 7, XRP: 5, DOGE: 3.5, PEPE: 2.2, SHIB: 2.0, NVDA: 14, TSLA: 10, GOLD: 12, USD: 11, JPY: 6.3 },
+                crypto: { BTC: 24, ETH: 16, SOL: 12, XRP: 7, DOGE: 6, PEPE: 4.5, SHIB: 4.5, NVDA: 8, TSLA: 5, GOLD: 5, USD: 5, JPY: 3 },
+                tech: { BTC: 12, ETH: 8, SOL: 5, XRP: 3, DOGE: 1.5, PEPE: 1, SHIB: 1, NVDA: 26, TSLA: 18, GOLD: 10, USD: 9.5, JPY: 5 },
+                liquidity: { BTC: 12, ETH: 9, SOL: 4, XRP: 6, DOGE: 1.5, PEPE: 1, SHIB: 1, NVDA: 9, TSLA: 6, GOLD: 16.5, USD: 21, JPY: 13 }
+            };
+            const map = presets[type];
+            if (!map) return;
+            Object.keys(map).forEach(k => {
+                if (nodeMap[k]) nodeMap[k].weight = map[k];
+            });
+            computeSankeyGraph();
+            renderSliders();
+            renderInspector();
+
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.className = 'preset-btn px-2.5 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+            });
+            if (event && event.target) {
+                event.target.className = 'preset-btn px-2.5 py-1 rounded-lg font-bold bg-blue-600 text-white transition';
+            }
+        }
+
+        function focusCategory(cat) {
+            hoveredNodeId = 'HUB_' + cat;
+            setTimeout(() => {
+                if (hoveredNodeId === 'HUB_' + cat) hoveredNodeId = null;
+            }, 2200);
+        }
+
+        function updateFlowSpeed(val) {
+            flowSpeedMultiplier = parseFloat(val);
+        }
+
+        function toggleLiveSim() {
+            isLiveSim = !isLiveSim;
+            document.getElementById('live-label').textContent = isLiveSim ? 'Tick On' : 'Paused';
+            document.getElementById('live-dot').style.display = isLiveSim ? 'inline-block' : 'none';
+        }
+
+        function toggleTheme() {
+            isDark = !isDark;
+            const body = document.body;
+            const topBar = document.getElementById('top-bar');
+            const bottomBar = document.getElementById('bottom-bar');
+            const drawer = document.getElementById('control-drawer');
+            const tt = document.getElementById('hover-tooltip');
+            const iconDark = document.getElementById('theme-icon-dark');
+            const iconLight = document.getElementById('theme-icon-light');
+
+            if (isDark) {
+                body.className = 'bg-[#090D16] text-slate-100';
+                topBar.className = 'fixed top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-2xl bg-slate-900/85 backdrop-blur-md border border-slate-800 shadow-lg transition-colors duration-300';
+                bottomBar.className = 'fixed bottom-3 left-3 z-20 flex flex-wrap items-center gap-2 px-3.5 py-2 rounded-2xl bg-slate-900/85 backdrop-blur-md border border-slate-800 shadow-lg text-[11px] transition-colors duration-300';
+                drawer.className = 'fixed top-20 right-3 bottom-3 z-20 w-[340px] max-w-[calc(100vw-24px)] rounded-2xl bg-slate-900/95 backdrop-blur-xl border border-slate-800 shadow-2xl flex flex-col overflow-hidden transition-transform duration-300';
+                tt.className = 'pointer-events-none fixed z-30 hidden min-w-[230px] p-3.5 rounded-2xl bg-slate-900/95 text-slate-100 backdrop-blur-xl border border-slate-700 shadow-2xl transition-opacity duration-150';
+                iconDark.classList.add('hidden');
+                iconLight.classList.remove('hidden');
+            } else {
+                body.className = 'bg-[#FAFAFC] text-slate-900';
+                topBar.className = 'fixed top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-2xl bg-white/85 backdrop-blur-md border border-slate-200/80 shadow-sm transition-colors duration-300';
+                bottomBar.className = 'fixed bottom-3 left-3 z-20 flex flex-wrap items-center gap-2 px-3.5 py-2 rounded-2xl bg-white/85 backdrop-blur-md border border-slate-200/80 shadow-sm text-[11px] transition-colors duration-300';
+                drawer.className = 'fixed top-20 right-3 bottom-3 z-20 w-[340px] max-w-[calc(100vw-24px)] rounded-2xl bg-white/92 backdrop-blur-xl border border-slate-200/90 shadow-2xl flex flex-col overflow-hidden transition-transform duration-300';
+                tt.className = 'pointer-events-none fixed z-30 hidden min-w-[230px] p-3.5 rounded-2xl bg-white/95 text-slate-900 backdrop-blur-xl border border-slate-200/90 shadow-xl transition-opacity duration-150';
+                iconDark.classList.remove('hidden');
+                iconLight.classList.add('hidden');
+            }
+            drawer.style.transform = drawerOpen ? 'translateX(0)' : 'translateX(380px)';
+        }
+
+        function updateKPIBadges() {
+            document.getElementById('badge-crypto').textContent = Math.round((nodeMap['HUB_CRYPTO'].share || 0) * 100) + '%';
+            document.getElementById('badge-stock').textContent = Math.round((nodeMap['HUB_STOCK'].share || 0) * 100) + '%';
+            document.getElementById('badge-gold').textContent = Math.round((nodeMap['HUB_GOLD'].share || 0) * 100) + '%';
+            document.getElementById('badge-fx').textContent = Math.round((nodeMap['HUB_FX'].share || 0) * 100) + '%';
+        }
+
+        // Live Market Micro-Tick Interval
+        setInterval(() => {
+            if (!isLiveSim) return;
+            let volDelta = 0;
+            NODES_DATA.forEach(n => {
+                if (n.col === 0 && n.price) {
+                    const pctMove = (Math.random() - 0.49) * 0.004;
+                    n.price = Math.max(0.000001, n.price * (1 + pctMove));
+                    n.change += (Math.random() - 0.5) * 0.12;
+                    volDelta += Math.abs(pctMove) * (n.capital || 1000000);
+                }
+            });
+            const currentAUM = BASE_AUM + Math.sin(Date.now() / 4000) * 340000;
+            const currentVol = 48920400 + volDelta * 12;
+            document.getElementById('kpi-aum').textContent = '$' + Math.round(currentAUM).toLocaleString('en-US');
+            document.getElementById('kpi-vol').textContent = '$' + Math.round(currentVol).toLocaleString('en-US');
+        }, 1200);
+
+        // Handle Responsive Canvas Resize
+        function handleResize() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = width * dpr;
+            canvas.height = height * dpr;
+            canvas.style.width = width + 'px';
+            canvas.style.height = height + 'px';
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            layoutNodes();
+        }
+
+        window.addEventListener('resize', handleResize);
+
+        // Initialize Everything
+        window.onload = function () {
+            handleResize();
+            computeSankeyGraph();
+            initParticles();
+            renderSliders();
+            renderInspector();
+            render();
+        };
+    </script>
 </body>
 </html>

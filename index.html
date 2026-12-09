@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Voxel Sankey Board" />
+  <title>3D Voxel Sankey Flow Trading Board</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+    }
+
+    .app {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 상단 헤더 */
+    .topbar {
+      position: relative;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      background: linear-gradient(135deg, #2563eb, #f97316, #16a34a);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .controls-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--surface);
+    }
+
+    .btn.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    /* 메인 캔버스 영역 */
+    .stage {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, #ffffff 0%, #f8fafc 75%, #f1f5f9 100%);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* 하단 요약 바 */
+    .bottom-bar {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      z-index: 15;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      font-size: 12px;
+    }
+
+    .dest-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .dest-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-weight: 600;
+    }
+
+    .swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    /* 툴팁 */
+    .tooltip {
+      position: fixed;
+      z-index: 30;
+      pointer-events: none;
+      display: none;
+      min-width: 185px;
+      max-width: 250px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.95);
+      color: #fff;
+      font-size: 12px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.25);
+    }
+
+    .tooltip-title {
+      font-weight: 700;
+      font-size: 13px;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tooltip-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .tooltip-val {
+      color: #fff;
+      font-weight: 600;
+    }
+
+    /* 슬라이드 패널 */
+    .drawer {
+      position: fixed;
+      top: 53px;
+      right: 0;
+      bottom: 0;
+      width: min(350px, 92vw);
+      z-index: 25;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(12px);
+      border-left: 1px solid var(--border);
+      box-shadow: -10px 0 30px rgba(15, 23, 42, 0.1);
+      transform: translateX(100%);
+      transition: transform 0.22s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-title {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px 24px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin: 12px 0 8px;
+    }
+
+    .section-label:first-child {
+      margin-top: 0;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .asset-item {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      margin-bottom: 8px;
+    }
+
+    .asset-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .asset-meta {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .route-box {
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 12px;
+    }
+
+    .route-row {
+      margin-bottom: 8px;
+    }
+
+    .route-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .route-label {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    @media (max-width: 600px) {
+      .brand-sub, .hint {
+        display: none;
+      }
+      .topbar {
+        padding: 8px 10px;
+      }
+      .drawer {
+        top: 47px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span class="brand-title">Voxel Sankey Flow</span>
+        <span class="brand-sub">Crypto · Stock · Gold · FX (USD / JPY)</span>
+      </div>
+      <div class="controls-top">
+        <button class="btn active" id="toggleFlowBtn" type="button">흐름 애니메이션</button>
+        <button class="btn" id="toggleDrawerBtn" type="button">배분 설정</button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <canvas id="boardCanvas"></canvas>
+      <div class="bottom-bar">
+        <div class="dest-pills" id="destSummary"></div>
+        <div class="hint">블록 터치/클릭으로 하이라이트 · 드래그로 틸트</div>
+      </div>
+    </main>
+
+    <aside class="drawer" id="drawer">
+      <div class="drawer-header">
+        <span class="drawer-title">자산 비중 & 라우팅 설정</span>
+        <button class="btn" id="closeDrawerBtn" type="button">닫기</button>
+      </div>
+      <div class="drawer-body">
+        <div class="section-label">포트폴리오 프리셋</div>
+        <div class="preset-grid">
+          <button class="btn" data-preset="balanced" type="button">균형형</button>
+          <button class="btn" data-preset="crypto" type="button">크립토 공격</button>
+          <button class="btn" data-preset="defensive" type="button">달러·엔·금 방어</button>
+        </div>
+
+        <div class="section-label">목적지 라우팅 비율 (합계 100%)</div>
+        <div class="route-box">
+          <div class="route-row">
+            <div class="route-label"><span>Trading Desk</span><span id="rDeskVal">40%</span></div>
+            <input type="range" id="rDesk" min="0" max="100" step="5" value="40" />
+          </div>
+          <div class="route-row">
+            <div class="route-label"><span>Portfolio</span><span id="rPortVal">35%</span></div>
+            <input type="range" id="rPort" min="0" max="100" step="5" value="35" />
+          </div>
+          <div class="route-row">
+            <div class="route-label"><span>Liquidity Pool</span><span id="rPoolVal">25%</span></div>
+            <input type="range" id="rPool" min="0" max="100" step="5" value="25" />
+          </div>
+        </div>
+
+        <div class="section-label">개별 자산 비중 (상대 가중치)</div>
+        <div id="assetSliders"></div>
+      </div>
+    </aside>
+
+    <div class="tooltip" id="tooltip"></div>
+  </div>
+
+  <script>
+    const ASSETS = [
+      // Crypto
+      { id: "BTC",  label: "BTC",  category: "Crypto", color: "#3b82f6", weight: 22, samplePrice: "$98,420" },
+      { id: "ETH",  label: "ETH",  category: "Crypto", color: "#2563eb", weight: 15, samplePrice: "$3,640" },
+      { id: "SOL",  label: "SOL",  category: "Crypto", color: "#7c3aed", weight: 10, samplePrice: "$218.50" },
+      { id: "XRP",  label: "XRP",  category: "Crypto", color: "#0ea5e9", weight: 8,  samplePrice: "$2.48" },
+      { id: "DOGE", label: "DOGE", category: "Crypto", color: "#9333ea", weight: 5,  samplePrice: "$0.412" },
+      { id: "PEPE", label: "PEPE", category: "Crypto", color: "#6d28d9", weight: 4,  samplePrice: "$0.000021" },
+      { id: "SHIB", label: "SHIB", category: "Crypto", color: "#8b5cf6", weight: 4,  samplePrice: "$0.000028" },
+      // Stock
+      { id: "NVDA", label: "NVDA", category: "Stock",  color: "#f97316", weight: 9,  samplePrice: "$142.80" },
+      { id: "TSLA", label: "TSLA", category: "Stock",  color: "#ef4444", weight: 6,  samplePrice: "$358.20" },
+      // Gold
+      { id: "GOLD", label: "Gold", category: "Gold",   color: "#eab308", weight: 5,  samplePrice: "$2,715/oz" },
+      // FX (USD, JPY)
+      { id: "USD",  label: "USD",  category: "FX",     color: "#16a34a", weight: 4,  samplePrice: "달러 (USD)" },
+      { id: "JPY",  label: "JPY",  category: "FX",     color: "#475569", weight: 4,  samplePrice: "엔화 (JPY)" }
+    ];
+
+    const DESTS = [
+      { id: "desk", label: "Trading Desk",   color: "#f97316", share: 0.40 },
+      { id: "port", label: "Portfolio",      color: "#16a34a", share: 0.35 },
+      { id: "pool", label: "Liquidity Pool", color: "#2563eb", share: 0.25 }
+    ];
+
+    const PRESETS = {
+      balanced: {
+        weights: { BTC: 22, ETH: 15, SOL: 10, XRP: 8, DOGE: 5, PEPE: 4, SHIB: 4, NVDA: 9, TSLA: 6, GOLD: 5, USD: 4, JPY: 4 },
+        routes: [40, 35, 25]
+      },
+      crypto: {
+        weights: { BTC: 28, ETH: 18, SOL: 14, XRP: 10, DOGE: 7, PEPE: 6, SHIB: 5, NVDA: 6, TSLA: 4, GOLD: 2, USD: 2, JPY: 1 },
+        routes: [55, 25, 20]
+      },
+      defensive: {
+        weights: { BTC: 12, ETH: 10, SOL: 5, XRP: 5, DOGE: 2, PEPE: 1, SHIB: 1, NVDA: 8, TSLA: 5, GOLD: 18, USD: 18, JPY: 15 },
+        routes: [20, 55, 25]
+      }
+    };
+
+    const canvas = document.getElementById("boardCanvas");
+    const ctx = canvas.getContext("2d");
+    const tooltip = document.getElementById("tooltip");
+    const drawer = document.getElementById("drawer");
+    const toggleFlowBtn = document.getElementById("toggleFlowBtn");
+    const toggleDrawerBtn = document.getElementById("toggleDrawerBtn");
+    const closeDrawerBtn = document.getElementById("closeDrawerBtn");
+    const destSummary = document.getElementById("destSummary");
+    const assetSliders = document.getElementById("assetSliders");
+
+    let animateFlow = true;
+    let selectedId = null;
+    let hoveredNode = null;
+    let tiltX = 0;
+    let tiltY = 0;
+    let isDragging = false;
+    let dragStart = { x: 0, y: 0 };
+    let time = 0;
+    let nodes = [];
+    let links = [];
+
+    // hex 색상 밝기 조절 헬퍼
+    function shadeColor(hex, percent) {
+      const num = parseInt(hex.replace("#", ""), 16);
+      const amt = Math.round(2.55 * percent);
+      const R = Math.min(255, Math.max(0, (num >> 16) + amt));
+      const G = Math.min(255, Math.max(0, ((num >> 8) & 0x00ff) + amt));
+      const B = Math.min(255, Math.max(0, (num & 0x0000ff) + amt));
+      return "#" + (0x1000000 + R * 0x10000 + G * 0x100 + B).toString(16).slice(1);
+    }
+
+    // 입체 복셀 클러스터 블록 그리기
+    function drawVoxelBlock(x, y, w, h, baseColor, label, sublabel, active) {
+      const depth = Math.max(8, Math.min(18, w * 0.18));
+      const topColor = shadeColor(baseColor, 26);
+      const sideColor = shadeColor(baseColor, -24);
+
+      ctx.save();
+      if (active) {
+        ctx.shadowColor = baseColor + "66";
+        ctx.shadowBlur = 16;
+      }
+
+      // 윗면 (3D 아이소메트릭 느낌)
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + depth * 0.8, y - depth * 0.65);
+      ctx.lineTo(x + w + depth * 0.8, y - depth * 0.65);
+      ctx.lineTo(x + w, y);
+      ctx.closePath();
+      ctx.fillStyle = topColor;
+      ctx.fill();
+
+      // 오른쪽 옆면
+      ctx.beginPath();
+      ctx.moveTo(x + w, y);
+      ctx.lineTo(x + w + depth * 0.8, y - depth * 0.65);
+      ctx.lineTo(x + w + depth * 0.8, y + h - depth * 0.65);
+      ctx.lineTo(x + w, y + h);
+      ctx.closePath();
+      ctx.fillStyle = sideColor;
+      ctx.fill();
+
+      // 정면 블록
+      ctx.fillStyle = baseColor;
+      ctx.fillRect(x, y, w, h);
+
+      // 복셀 격자 라인 느낌
+      ctx.strokeStyle = "rgba(255,255,255,0.28)";
+      ctx.lineWidth = 1;
+      const step = 10;
+      for (let gx = x + step; gx < x + w; gx += step) {
+        ctx.beginPath();
+        ctx.moveTo(gx, y);
+        ctx.lineTo(gx, y + h);
+        ctx.stroke();
+      }
+      for (let gy = y + step; gy < y + h; gy += step) {
+        ctx.beginPath();
+        ctx.moveTo(x, gy);
+        ctx.lineTo(x + w, gy);
+        ctx.stroke();
+      }
+
+      // 텍스트
+      ctx.fillStyle = "#ffffff";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const fontSize = Math.max(10, Math.min(14, Math.floor(h * 0.44)));
+      ctx.font = `700 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+      if (sublabel && h >= 34) {
+        ctx.fillText(label, x + w / 2, y + h / 2 - 5);
+        ctx.font = `600 ${Math.max(9, fontSize - 3)}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+        ctx.fillStyle = "rgba(255,255,255,0.88)";
+        ctx.fillText(sublabel, x + w / 2, y + h / 2 + 8);
+      } else {
+        ctx.fillText(label, x + w / 2, y + h / 2 + 0.5);
+      }
+
+      ctx.restore();
+    }
+
+    // 생키 곡선 리본 및 복셀 파티클 흐름 그리기
+    function drawFlowLink(link, highlight, t) {
+      const { x0, y0, x1, y1, thickness, color, value } = link;
+      const cx1 = x0 + (x1 - x0) * 0.48;
+      const cx2 = x0 + (x1 - x0) * 0.52;
+      const half = Math.max(2.2, thickness / 2);
+
+      ctx.save();
+      ctx.globalAlpha = highlight ? 0.88 : 0.34;
+
+      // 상단/하단 곡선으로 닫힌 생키 밴드 생성
+      ctx.beginPath();
+      ctx.moveTo(x0, y0 - half);
+      ctx.bezierCurveTo(cx1, y0 - half, cx2, y1 - half, x1, y1 - half);
+      ctx.lineTo(x1, y1 + half);
+      ctx.bezierCurveTo(cx2, y1 + half, cx1, y0 + half, x0, y0 + half);
+      ctx.closePath();
+
+      const grad = ctx.createLinearGradient(x0, y0, x1, y1);
+      grad.addColorStop(0, color);
+      grad.addColorStop(1, shadeColor(color, 15));
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // 흐르는 복셀 입자
+      if (animateFlow && value > 0) {
+        const particleCount = Math.min(6, Math.max(2, Math.round(thickness / 4)));
+        ctx.globalAlpha = highlight ? 0.95 : 0.65;
+        for (let i = 0; i < particleCount; i++) {
+          const u = ((t * (0.22 + (value % 7) * 0.02) + i / particleCount) % 1 + 1) % 1;
+          const mt = 1 - u;
+          const px = mt * mt * mt * x0 + 3 * mt * mt * u * cx1 + 3 * mt * u * u * cx2 + u * u * u * x1;
+          const py = mt * mt * mt * y0 + 3 * mt * mt * u * y0 + 3 * mt * u * u * y1 + u * u * u * y1;
+          const jitter = Math.sin(u * Math.PI * 2 + i) * (half * 0.45);
+          const sz = Math.max(3, Math.min(6, thickness * 0.35));
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(px - sz / 2, py + jitter - sz / 2, sz, sz);
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function computeLayout() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const w = rect.width;
+      const h = rect.height;
+      const topPad = 24;
+      const bottomPad = 68;
+      const usableH = Math.max(260, h - topPad - bottomPad);
+
+      const totalWeight = ASSETS.reduce((acc, a) => acc + a.weight, 0) || 1;
+      const leftX = Math.max(14, w * 0.04);
+      const leftW = Math.max(66, Math.min(110, w * 0.14));
+
+      const rightW = Math.max(88, Math.min(148, w * 0.2));
+      const rightX = w - rightW - Math.max(14, w * 0.04);
+
+      nodes = [];
+      links = [];
+
+      // 좌측 자산 블록 배치
+      const gap = 5;
+      const totalGaps = gap * (ASSETS.length - 1);
+      const blockAreaH = Math.max(120, usableH - totalGaps);
+
+      let curY = topPad + tiltY * 14;
+      const leftNodes = [];
+
+      ASSETS.forEach((asset) => {
+        const ratio = asset.weight / totalWeight;
+        const bh = Math.max(20, ratio * blockAreaH);
+        const node = {
+          id: asset.id,
+          kind: "asset",
+          label: asset.label,
+          sublabel: `${(ratio * 100).toFixed(1)}%`,
+          category: asset.category,
+          color: asset.color,
+          samplePrice: asset.samplePrice,
+          weight: asset.weight,
+          ratio,
+          x: leftX + tiltX * 10,
+          y: curY,
+          w: leftW,
+          h: bh
+        };
+        nodes.push(node);
+        leftNodes.push(node);
+        curY += bh + gap;
+      });
+
+      // 우측 목적지 블록 배치
+      const destGap = 18;
+      const destTotalH = usableH - destGap * (DESTS.length - 1);
+      let rY = topPad + tiltY * 14;
+      const rightNodes = [];
+
+      DESTS.forEach((d) => {
+        const dh = Math.max(54, destTotalH * d.share);
+        const rNode = {
+          id: d.id,
+          kind: "dest",
+          label: d.label,
+          sublabel: `${Math.round(d.share * 100)}%`,
+          color: d.color,
+          share: d.share,
+          x: rightX - tiltX * 10,
+          y: rY,
+          w: rightW,
+          h: dh
+        };
+        nodes.push(rNode);
+        rightNodes.push(rNode);
+        rY += dh + destGap;
+      });
+
+      // 좌 -> 우 흐름 링크 생성 (각 목적지 세로 슬롯 분배)
+      const destOffsets = rightNodes.map((rn) => rn.y + 8);
+      const leftOffsets = leftNodes.map((ln) => ln.y + 4);
+
+      leftNodes.forEach((ln, lIdx) => {
+        const totalLinkH = Math.max(6, ln.h - 8);
+        let lCursor = leftOffsets[lIdx];
+
+        rightNodes.forEach((rn, rIdx) => {
+          const flowVal = ln.weight * rn.share;
+          const bandH = Math.max(1.5, totalLinkH * rn.share);
+          const rBandH = Math.max(1.5, (rn.h - 16) * ln.ratio);
+
+          links.push({
+            sourceId: ln.id,
+            targetId: rn.id,
+            category: ln.category,
+            color: ln.color,
+            value: flowVal,
+            x0: ln.x + ln.w,
+            y0: lCursor + bandH / 2,
+            x1: rn.x,
+            y1: destOffsets[rIdx] + rBandH / 2,
+            thickness: Math.min(bandH, rBandH)
+          });
+
+          lCursor += bandH;
+          destOffsets[rIdx] += rBandH;
+        });
+      });
+
+      renderDestSummary();
+    }
+
+    function isHighlighted(item) {
+      const focus = hoveredNode ? hoveredNode.id : selectedId;
+      if (!focus) return true;
+      if (item.sourceId !== undefined) {
+        return item.sourceId === focus || item.targetId === focus;
+      }
+      if (item.id === focus) return true;
+      return links.some(
+        (l) => (l.sourceId === focus && l.targetId === item.id) || (l.targetId === focus && l.sourceId === item.id)
+      );
+    }
+
+    function render() {
+      if (animateFlow) {
+        time += 0.016;
+      }
+      computeLayout();
+
+      const rect = canvas.parentElement.getBoundingClientRect();
+      ctx.clearRect(0, 0, rect.width, rect.height);
+
+      // 생키 흐름 먼저 렌더
+      links.forEach((link) => {
+        drawFlowLink(link, isHighlighted(link), time);
+      });
+
+      // 복셀 노드 렌더
+      nodes.forEach((node) => {
+        const active = isHighlighted(node);
+        ctx.save();
+        ctx.globalAlpha = active ? 1 : 0.35;
+        drawVoxelBlock(node.x, node.y, node.w, node.h, node.color, node.label, node.sublabel, active && (hoveredNode?.id === node.id || selectedId === node.id));
+        ctx.restore();
+      });
+
+      requestAnimationFrame(render);
+    }
+
+    // UI 컨트롤 초기화
+    function renderDestSummary() {
+      const totalW = ASSETS.reduce((a, b) => a + b.weight, 0) || 1;
+      destSummary.innerHTML = DESTS.map((d) => {
+        const pct = Math.round(d.share * 100);
+        return `<div class="dest-pill"><span class="swatch" style="background:${d.color}"></span>${d.label} ${pct}%</div>`;
+      }).join("");
+    }
+
+    function buildAssetSliders() {
+      assetSliders.innerHTML = ASSETS.map((a) => `
+        <div class="asset-item">
+          <div class="asset-top">
+            <span><span class="swatch" style="display:inline-block;margin-right:6px;background:${a.color}"></span>${a.label} <span class="asset-meta">(${a.category})</span></span>
+            <span id="wVal_${a.id}">${a.weight}</span>
+          </div>
+          <input type="range" min="1" max="40" step="1" value="${a.weight}" data-asset="${a.id}" />
+        </div>
+      `).join("");
+
+      assetSliders.querySelectorAll("input[type='range']").forEach((inp) => {
+        inp.addEventListener("input", (e) => {
+          const id = e.target.dataset.asset;
+          const val = Number(e.target.value);
+          const target = ASSETS.find((x) => x.id === id);
+          if (target) {
+            target.weight = val;
+            document.getElementById("wVal_" + id).textContent = String(val);
+          }
+        });
+      });
+    }
+
+    function syncRouteSliders() {
+      const d = Math.round(DESTS[0].share * 100);
+      const p = Math.round(DESTS[1].share * 100);
+      const l = Math.round(DESTS[2].share * 100);
+      document.getElementById("rDesk").value = d;
+      document.getElementById("rPort").value = p;
+      document.getElementById("rPool").value = l;
+      document.getElementById("rDeskVal").textContent = d + "%";
+      document.getElementById("rPortVal").textContent = p + "%";
+      document.getElementById("rPoolVal").textContent = l + "%";
+    }
+
+    function normalizeRoutes(changedIdx, newVal) {
+      const total = 100;
+      const clamped = Math.max(0, Math.min(total, newVal));
+      const rem = total - clamped;
+      const others = [0, 1, 2].filter((i) => i !== changedIdx);
+      const otherSum = DESTS[others[0]].share + DESTS[others[1]].share;
+
+      DESTS[changedIdx].share = clamped / 100;
+      if (otherSum <= 0) {
+        DESTS[others[0]].share = (rem / 2) / 100;
+        DESTS[others[1]].share = (rem - rem / 2) / 100;
+      } else {
+        const s0 = Math.round((rem * DESTS[others[0]].share) / otherSum);
+        const s1 = rem - s0;
+        DESTS[others[0]].share = s0 / 100;
+        DESTS[others[1]].share = s1 / 100;
+      }
+      syncRouteSliders();
+    }
+
+    document.getElementById("rDesk").addEventListener("input", (e) => normalizeRoutes(0, Number(e.target.value)));
+    document.getElementById("rPort").addEventListener("input", (e) => normalizeRoutes(1, Number(e.target.value)));
+    document.getElementById("rPool").addEventListener("input", (e) => normalizeRoutes(2, Number(e.target.value)));
+
+    document.querySelectorAll("[data-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.preset;
+        const preset = PRESETS[key];
+        if (!preset) return;
+        ASSETS.forEach((a) => {
+          if (preset.weights[a.id] !== undefined) a.weight = preset.weights[a.id];
+        });
+        DESTS[0].share = preset.routes[0] / 100;
+        DESTS[1].share = preset.routes[1] / 100;
+        DESTS[2].share = preset.routes[2] / 100;
+        buildAssetSliders();
+        syncRouteSliders();
+      });
+    });
+
+    toggleFlowBtn.addEventListener("click", () => {
+      animateFlow = !animateFlow;
+      toggleFlowBtn.classList.toggle("active", animateFlow);
+    });
+
+    toggleDrawerBtn.addEventListener("click", () => {
+      drawer.classList.toggle("open");
+    });
+
+    closeDrawerBtn.addEventListener("click", () => {
+      drawer.classList.remove("open");
+    });
+
+    // 포인터 인터랙션 (호버 / 클릭 / 드래그 틸트)
+    function hitTest(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const px = clientX - rect.left;
+      const py = clientY - rect.top;
+      for (let i = nodes.length - 1; i >= 0; i--) {
+        const n = nodes[i];
+        if (px >= n.x && px <= n.x + n.w && py >= n.y && py <= n.y + n.h) {
+          return n;
+        }
+      }
+      return null;
+    }
+
+    function showTooltip(node, clientX, clientY) {
+      if (!node) {
+        tooltip.style.display = "none";
+        return;
+      }
+      const totalW = ASSETS.reduce((a, b) => a + b.weight, 0) || 1;
+      let rowsHtml = "";
+      if (node.kind === "asset") {
+        const pct = ((node.weight / totalW) * 100).toFixed(1);
+        rowsHtml = `
+          <div class="tooltip-row"><span>분류</span><span class="tooltip-val">${node.category}</span></div>
+          <div class="tooltip-row"><span>기준/시세</span><span class="tooltip-val">${node.samplePrice}</span></div>
+          <div class="tooltip-row"><span>포트폴리오 비중</span><span class="tooltip-val">${pct}%</span></div>
+        `;
+      } else {
+        rowsHtml = `
+          <div class="tooltip-row"><span>라우팅 비율</span><span class="tooltip-val">${Math.round(node.share * 100)}%</span></div>
+          <div class="tooltip-row"><span>연결 자산</span><span class="tooltip-val">${ASSETS.length}개 전 자산</span></div>
+        `;
+      }
+
+      tooltip.innerHTML = `
+        <div class="tooltip-title"><span>${node.label}</span><span>${node.sublabel || ""}</span></div>
+        ${rowsHtml}
+      `;
+      tooltip.style.display = "block";
+      const pad = 14;
+      const tx = Math.min(window.innerWidth - 250, Math.max(10, clientX + pad));
+      const ty = Math.min(window.innerHeight - 130, Math.max(10, clientY + pad));
+      tooltip.style.left = tx + "px";
+      tooltip.style.top = ty + "px";
+    }
+
+    canvas.addEventListener("pointerdown", (e) => {
+      isDragging = true;
+      dragStart = { x: e.clientX, y: e.clientY };
+      const hit = hitTest(e.clientX, e.clientY);
+      if (hit) {
+        selectedId = selectedId === hit.id ? null : hit.id;
+        showTooltip(hit, e.clientX, e.clientY);
+      } else {
+        selectedId = null;
+        showTooltip(null);
+      }
+    });
+
+    canvas.addEventListener("pointermove", (e) => {
+      const hit = hitTest(e.clientX, e.clientY);
+      hoveredNode = hit;
+      canvas.style.cursor = hit ? "pointer" : (isDragging ? "grabbing" : "grab");
+      if (hit) {
+        showTooltip(hit, e.clientX, e.clientY);
+      } else if (!isDragging) {
+        showTooltip(null);
+      }
+
+      if (isDragging) {
+        const dx = (e.clientX - dragStart.x) / 140;
+        const dy = (e.clientY - dragStart.y) / 140;
+        tiltX = Math.max(-1, Math.min(1, dx));
+        tiltY = Math.max(-1, Math.min(1, dy));
+      }
+    });
+
+    window.addEventListener("pointerup", () => {
+      isDragging = false;
+      tiltX *= 0.4;
+      tiltY *= 0.4;
+    });
+
+    buildAssetSliders();
+    syncRouteSliders();
+    requestAnimationFrame(render);
+  </script>
+</body>
+</html>

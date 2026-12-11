@@ -29,7 +29,6 @@
             font-family: 'Inter', 'Noto Sans KR', sans-serif;
             transition: background-color 0.35s ease, color 0.35s ease;
         }
-        /* Custom subtle scrollbars for drawer */
         ::-webkit-scrollbar {
             width: 5px;
             height: 5px;
@@ -44,7 +43,6 @@
         ::-webkit-scrollbar-thumb:hover {
             background: rgba(148, 163, 184, 0.6);
         }
-        /* Custom range slider */
         input[type=range] {
             -webkit-appearance: none;
             appearance: none;
@@ -74,27 +72,24 @@
 </head>
 <body class="bg-[#FAFAFC] text-slate-900">
 
-    <!-- Main Full-Viewport Interactive Voxel Canvas -->
     <div id="app-container" class="relative w-screen h-screen overflow-hidden">
         <canvas id="voxelCanvas" class="block w-full h-full cursor-grab active:cursor-grabbing"></canvas>
 
-        <!-- Subtle Studio Grid Overlay Toggleable -->
         <div id="studio-grid" class="pointer-events-none fixed inset-0 opacity-40 transition-opacity duration-300"
              style="background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 28px 28px;">
         </div>
 
-        <!-- Top KPI Summary & Navigation Bar -->
-        <header id="top-bar" class="fixed top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-2xl bg-white/85 backdrop-blur-md border border-slate-200/80 shadow-sm transition-colors duration-300">
-            <!-- Brand & Title -->
-            <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 via-purple-600 to-orange-500 flex items-center justify-center shadow-md">
-                    <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
+        <!-- Top KPI & Navigation Bar -->
+        <header id="top-bar" class="fixed top-2.5 left-2.5 right-2.5 z-20 flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-2xl bg-white/88 backdrop-blur-md border border-slate-200/80 shadow-sm transition-colors duration-300">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-blue-600 via-purple-600 to-orange-500 flex items-center justify-center shadow-md">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
                         <path d="M12 2L3 7v10l9 5 9-5V7l-9-5zm0 2.3L18.5 8 12 11.7 5.5 8 12 4.3zM5 9.8l6 3.4v6.5l-6-3.4V9.8zm8 9.9v-6.5l6-3.4v6.5l-6 3.4z"/>
                     </svg>
                 </div>
                 <div>
-                    <div class="flex items-center gap-2">
-                        <h1 class="text-sm sm:text-base font-extrabold tracking-tight">VOXEL SANKEY FLOW</h1>
+                    <div class="flex items-center gap-1.5">
+                        <h1 class="text-xs sm:text-base font-extrabold tracking-tight">VOXEL SANKEY FLOW</h1>
                         <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> LIVE FLOW
                         </span>
@@ -103,15 +98,14 @@
                 </div>
             </div>
 
-            <!-- Live KPI Metrics -->
-            <div class="flex items-center gap-2 sm:gap-4 overflow-x-auto py-0.5">
-                <div class="px-3 py-1 rounded-xl bg-slate-100/80 dark-card border border-slate-200/60">
-                    <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Total AUM</div>
-                    <div id="kpi-aum" class="text-xs sm:text-sm font-black tabular-nums">$124,850,000</div>
+            <div class="flex items-center gap-1.5 sm:gap-3 overflow-x-auto py-0.5">
+                <div class="px-2.5 py-1 rounded-xl bg-slate-100/80 border border-slate-200/60">
+                    <div class="text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-slate-400">Total AUM</div>
+                    <div id="kpi-aum" class="text-[11px] sm:text-sm font-black tabular-nums">$124,850,000</div>
                 </div>
-                <div class="px-3 py-1 rounded-xl bg-slate-100/80 dark-card border border-slate-200/60">
-                    <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">24h Flow Vol</div>
-                    <div id="kpi-vol" class="text-xs sm:text-sm font-black text-blue-600 tabular-nums">$48,920,400</div>
+                <div class="px-2.5 py-1 rounded-xl bg-slate-100/80 border border-slate-200/60">
+                    <div class="text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-slate-400">24h Flow Vol</div>
+                    <div id="kpi-vol" class="text-[11px] sm:text-sm font-black text-blue-600 tabular-nums">$48,920,400</div>
                 </div>
                 <div class="hidden lg:flex items-center gap-1.5">
                     <button onclick="focusCategory('CRYPTO')" class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/70 hover:bg-indigo-100 transition">
@@ -129,13 +123,12 @@
                 </div>
             </div>
 
-            <!-- Action Controls -->
-            <div class="flex items-center gap-1.5 sm:gap-2">
-                <button id="btn-live-toggle" onclick="toggleLiveSim()" title="실시간 시세/흐름 시뮬레이션" class="p-2 sm:px-3 sm:py-1.5 rounded-xl text-xs font-bold bg-blue-600 text-white shadow-sm hover:bg-blue-700 transition flex items-center gap-1.5">
+            <div class="flex items-center gap-1.5">
+                <button id="btn-live-toggle" onclick="toggleLiveSim()" title="실시간 시뮬레이션 전환" class="p-1.5 sm:px-3 sm:py-1.5 rounded-xl text-xs font-bold bg-blue-600 text-white shadow-sm hover:bg-blue-700 transition flex items-center gap-1.5">
                     <span id="live-dot" class="w-2 h-2 rounded-full bg-white animate-ping"></span>
                     <span class="hidden sm:inline" id="live-label">Tick On</span>
                 </button>
-                <button id="btn-theme" onclick="toggleTheme()" title="라이트 스튜디오 / 다크 터미널 모드 전환" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                <button id="btn-theme" onclick="toggleTheme()" title="라이트 / 다크 모드 전환" class="p-1.5 sm:p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
                     <svg id="theme-icon-dark" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
                     </svg>
@@ -143,60 +136,69 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
                     </svg>
                 </button>
-                <button id="btn-drawer-toggle" onclick="toggleDrawer()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 transition flex items-center gap-1.5 shadow-sm">
+                <button id="btn-drawer-toggle" onclick="toggleDrawer()" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 transition flex items-center gap-1 shadow-sm">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
                     </svg>
-                    <span>Allocation & Flow</span>
+                    <span class="hidden sm:inline">Allocation & Flow</span>
+                    <span class="sm:hidden">설정</span>
                 </button>
             </div>
         </header>
 
-        <!-- Bottom Stage Legend & Quick Presets -->
-        <div id="bottom-bar" class="fixed bottom-3 left-3 z-20 flex flex-wrap items-center gap-2 px-3.5 py-2 rounded-2xl bg-white/85 backdrop-blur-md border border-slate-200/80 shadow-sm text-[11px] transition-colors duration-300">
-            <span class="font-bold text-slate-400 uppercase tracking-wider mr-1">Presets:</span>
-            <button onclick="applyPreset('balanced')" class="preset-btn px-2.5 py-1 rounded-lg font-bold bg-blue-600 text-white transition">Balanced</button>
-            <button onclick="applyPreset('crypto')" class="preset-btn px-2.5 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Crypto Heavy</button>
-            <button onclick="applyPreset('tech')" class="preset-btn px-2.5 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Tech & Macro</button>
-            <button onclick="applyPreset('liquidity')" class="preset-btn px-2.5 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Liquidity Focus</button>
+        <!-- Bottom Quick Presets -->
+        <div id="bottom-bar" class="fixed bottom-2.5 left-2.5 right-2.5 sm:right-auto z-20 flex flex-wrap items-center gap-1.5 px-3 py-2 rounded-2xl bg-white/88 backdrop-blur-md border border-slate-200/80 shadow-sm text-[11px] transition-colors duration-300">
+            <span class="font-bold text-slate-400 uppercase tracking-wider mr-0.5">Presets:</span>
+            <button onclick="applyPreset('balanced')" class="preset-btn px-2 py-1 rounded-lg font-bold bg-blue-600 text-white transition">Balanced</button>
+            <button onclick="applyPreset('crypto')" class="preset-btn px-2 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Crypto Heavy</button>
+            <button onclick="applyPreset('tech')" class="preset-btn px-2 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Tech & Macro</button>
+            <button onclick="applyPreset('liquidity')" class="preset-btn px-2 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Liquidity Focus</button>
             <span class="hidden md:inline text-slate-300 mx-1">|</span>
-            <span class="hidden md:inline text-slate-500">노드 호버: 흐름 강조 · 노드 클릭: 상세 주문창 및 라우팅 편집</span>
+            <span class="hidden md:inline text-slate-500">노드 호버: 흐름 강조 · 노드 클릭: 차트 및 상세 설정</span>
         </div>
 
-        <!-- Floating Hover Tooltip -->
-        <div id="hover-tooltip" class="pointer-events-none fixed z-30 hidden min-w-[230px] p-3.5 rounded-2xl bg-white/95 backdrop-blur-xl border border-slate-200/90 shadow-xl transition-opacity duration-150">
-            <div class="flex items-center justify-between gap-3 mb-2">
+        <!-- Hover Tooltip with Mini Chart -->
+        <div id="hover-tooltip" class="pointer-events-none fixed z-30 hidden min-w-[248px] max-w-[280px] p-3.5 rounded-2xl bg-white/95 backdrop-blur-xl border border-slate-200/90 shadow-xl transition-opacity duration-150">
+            <div class="flex items-center justify-between gap-2 mb-2">
                 <div class="flex items-center gap-2">
                     <span id="tt-color" class="w-3.5 h-3.5 rounded-md shadow-inner"></span>
                     <div>
                         <div id="tt-title" class="text-sm font-black leading-tight">BTC</div>
-                        <div id="tt-sub" class="text-[10px] font-semibold text-slate-400 uppercase">Crypto Asset</div>
+                        <div id="tt-sub" class="text-[10px] font-semibold text-slate-400">비트코인</div>
                     </div>
                 </div>
                 <span id="tt-change" class="px-2 py-0.5 rounded-lg text-[11px] font-extrabold bg-emerald-500/10 text-emerald-600">+2.45%</span>
             </div>
+
             <div class="grid grid-cols-2 gap-2 py-2 border-y border-slate-100 text-xs">
                 <div>
-                    <div class="text-[10px] text-slate-400">Market Price</div>
-                    <div id="tt-price" class="font-bold tabular-nums">$96,420.00</div>
+                    <div class="text-[10px] text-slate-400">시세 / 기준가</div>
+                    <div id="tt-price" class="font-bold tabular-nums leading-snug">$96,420.00</div>
                 </div>
                 <div>
-                    <div class="text-[10px] text-slate-400">Allocated Flow</div>
-                    <div id="tt-alloc" class="font-extrabold text-blue-600 tabular-nums">$18.5M (14.8%)</div>
+                    <div class="text-[10px] text-slate-400">배분 규모</div>
+                    <div id="tt-alloc" class="font-extrabold text-blue-600 tabular-nums leading-snug">$18.5M (14.8%)</div>
                 </div>
             </div>
-            <div id="tt-routes" class="mt-2 space-y-1 text-[11px]">
-                <!-- Dynamic route breakdown -->
+
+            <!-- Hover Sparkline Chart -->
+            <div class="mt-2">
+                <div class="flex items-center justify-between text-[10px] text-slate-400 mb-1">
+                    <span>흐름 추이 차트</span>
+                    <span id="tt-chart-tag" class="font-semibold">24H</span>
+                </div>
+                <canvas id="tt-chart" width="220" height="52" class="w-full h-[52px] rounded-lg bg-slate-50/90 border border-slate-200/60"></canvas>
             </div>
+
+            <div id="tt-routes" class="mt-2 space-y-1 text-[11px]"></div>
         </div>
 
-        <!-- Collapsible Side Control & Node Inspector Drawer -->
-        <aside id="control-drawer" class="fixed top-20 right-3 bottom-3 z-20 w-[340px] max-w-[calc(100vw-24px)] rounded-2xl bg-white/92 backdrop-blur-xl border border-slate-200/90 shadow-2xl flex flex-col overflow-hidden transition-transform duration-300 translate-x-[380px]">
-            <!-- Drawer Tabs -->
+        <!-- Side Drawer -->
+        <aside id="control-drawer" class="fixed top-16 sm:top-20 right-2.5 bottom-2.5 z-20 w-[340px] max-w-[calc(100vw-20px)] rounded-2xl bg-white/95 backdrop-blur-xl border border-slate-200/90 shadow-2xl flex flex-col overflow-hidden transition-transform duration-300 translate-x-[380px]">
             <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200/70">
                 <div class="flex gap-1.5">
                     <button id="tab-alloc" onclick="switchDrawerTab('alloc')" class="px-3 py-1 rounded-lg text-xs font-bold bg-slate-900 text-white transition">자산 비중 조절</button>
-                    <button id="tab-inspect" onclick="switchDrawerTab('inspect')" class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-500 hover:bg-slate-100 transition">노드 인스펙터</button>
+                    <button id="tab-inspect" onclick="switchDrawerTab('inspect')" class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-500 hover:bg-slate-100 transition">차트 · 인스펙터</button>
                 </div>
                 <button onclick="toggleDrawer(false)" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -205,36 +207,30 @@
                 </button>
             </div>
 
-            <!-- Tab 1: Asset Allocation Sliders -->
             <div id="panel-alloc" class="flex-1 overflow-y-auto p-4 space-y-4">
                 <div class="flex items-center justify-between text-xs">
                     <span class="font-bold text-slate-500">FLOW PARTICLE SPEED</span>
                     <input id="speed-slider" type="range" min="0.4" max="2.5" step="0.1" value="1.1" class="w-28" oninput="updateFlowSpeed(this.value)">
                 </div>
-
-                <!-- Dynamic Category & Asset Sliders injected via JS -->
                 <div id="asset-sliders-container" class="space-y-4"></div>
             </div>
 
-            <!-- Tab 2: Selected Node Inspector & Destination Routing -->
             <div id="panel-inspect" class="hidden flex-1 overflow-y-auto p-4 space-y-4">
-                <div id="inspector-content">
-                    <!-- Populated on node click -->
-                </div>
+                <div id="inspector-content"></div>
             </div>
         </aside>
     </div>
 
     <script>
-        /**
-         * 3D ISOMETRIC VOXEL SANKEY FLOW TRADING BOARD
-         * Inspired by isometric voxel block clusters & particle flow streams.
-         */
-
         const canvas = document.getElementById('voxelCanvas');
         const ctx = canvas.getContext('2d');
 
-        // App Theme & Simulation State
+        // 기준 환율 및 금 1돈(3.75g) 상수
+        const USD_KRW = 1420;
+        const JPY_KRW_PER_100 = 935; // 100엔당 원화
+        const DON_GRAMS = 3.75;
+        const TROY_OZ_GRAMS = 31.1034768;
+
         let isDark = false;
         let isLiveSim = true;
         let flowSpeedMultiplier = 1.1;
@@ -247,130 +243,157 @@
         let dpr = Math.min(window.devicePixelRatio || 1, 2);
         let animTime = 0;
 
-        // Color Palette Helper for 3D Isometric Voxel Faces (Top, Left, Right)
         function makeCubePalette(top, left, right, glow) {
             return { top, left, right, glow: glow || top };
         }
 
-        // Complete Asset Hierarchy matching user specification & reference artwork
+        function createHistorySeries(baseVal, volatility = 0.015, points = 24) {
+            const arr = [];
+            let cur = baseVal * (1 - volatility * 2);
+            for (let i = 0; i < points - 1; i++) {
+                cur = Math.max(cur * 0.85, cur * (1 + (Math.random() - 0.46) * volatility));
+                arr.push(cur);
+            }
+            arr.push(baseVal);
+            return arr;
+        }
+
         const NODES_DATA = [
-            // --- COLUMN 0: INDIVIDUAL ASSETS ---
-            // CRYPTO (7 Assets)
+            // --- CRYPTO (한글 명칭 + 원화/달러 동시 표기 적용 대상) ---
             {
-                id: 'BTC', label: 'BTC', subLabel: 'Bitcoin', category: 'CRYPTO', col: 0,
+                id: 'BTC', label: 'BTC', subLabel: '비트코인', category: 'CRYPTO', col: 0,
                 weight: 16, price: 96420.50, change: 2.84,
+                history: createHistorySeries(96420.50, 0.018),
                 palette: makeCubePalette('#2596FF', '#0A66C2', '#054488', '#38BDF8'),
                 routes: { DESK: 0.45, PORTFOLIO: 0.35, POOL: 0.20 }
             },
             {
-                id: 'ETH', label: 'ETH', subLabel: 'Ethereum', category: 'CRYPTO', col: 0,
+                id: 'ETH', label: 'ETH', subLabel: '이더리움', category: 'CRYPTO', col: 0,
                 weight: 11, price: 3480.20, change: 3.12,
+                history: createHistorySeries(3480.20, 0.022),
                 palette: makeCubePalette('#38BDF8', '#0284C7', '#0369A1', '#7DD3FC'),
                 routes: { DESK: 0.30, PORTFOLIO: 0.40, POOL: 0.30 }
             },
             {
-                id: 'SOL', label: 'SOL', subLabel: 'Solana', category: 'CRYPTO', col: 0,
+                id: 'SOL', label: 'SOL', subLabel: '솔라나', category: 'CRYPTO', col: 0,
                 weight: 7, price: 214.85, change: 5.64,
+                history: createHistorySeries(214.85, 0.032),
                 palette: makeCubePalette('#9333EA', '#6B21A8', '#4C1D95', '#C084FC'),
                 routes: { DESK: 0.50, PORTFOLIO: 0.25, POOL: 0.25 }
             },
             {
-                id: 'XRP', label: 'XRP', subLabel: 'Ripple', category: 'CRYPTO', col: 0,
+                id: 'XRP', label: 'XRP', subLabel: '리플', category: 'CRYPTO', col: 0,
                 weight: 5, price: 2.38, change: 1.92,
+                history: createHistorySeries(2.38, 0.028),
                 palette: makeCubePalette('#14B8A6', '#0F766E', '#115E59', '#5EEAD4'),
                 routes: { DESK: 0.35, PORTFOLIO: 0.25, POOL: 0.40 }
             },
             {
-                id: 'DOGE', label: 'DOGE', subLabel: 'Dogecoin', category: 'CRYPTO', col: 0,
+                id: 'DOGE', label: 'DOGE', subLabel: '도지코인', category: 'CRYPTO', col: 0,
                 weight: 3.5, price: 0.394, change: -1.45,
+                history: createHistorySeries(0.394, 0.035),
                 palette: makeCubePalette('#A855F7', '#7E22CE', '#581C87', '#D8B4FE'),
                 routes: { DESK: 0.65, PORTFOLIO: 0.15, POOL: 0.20 }
             },
             {
-                id: 'PEPE', label: 'PEPE', subLabel: 'Pepe', category: 'CRYPTO', col: 0,
+                id: 'PEPE', label: 'PEPE', subLabel: '페페', category: 'CRYPTO', col: 0,
                 weight: 2.2, price: 0.0000194, change: 8.40,
+                history: createHistorySeries(0.0000194, 0.045),
                 palette: makeCubePalette('#7C3AED', '#5B21B6', '#3B0764', '#A78BFA'),
                 routes: { DESK: 0.75, PORTFOLIO: 0.10, POOL: 0.15 }
             },
             {
-                id: 'SHIB', label: 'SHIB', subLabel: 'Shiba Inu', category: 'CRYPTO', col: 0,
+                id: 'SHIB', label: 'SHIB', subLabel: '시바이누', category: 'CRYPTO', col: 0,
                 weight: 2.0, price: 0.0000248, change: -0.82,
+                history: createHistorySeries(0.0000248, 0.03),
                 palette: makeCubePalette('#6366F1', '#4338CA', '#312E81', '#818CF8'),
                 routes: { DESK: 0.60, PORTFOLIO: 0.15, POOL: 0.25 }
             },
 
-            // STOCK (2 Assets)
+            // --- STOCK ---
             {
                 id: 'NVDA', label: 'NVDA', subLabel: 'NVIDIA Corp.', category: 'STOCK', col: 0,
                 weight: 14, price: 142.60, change: 4.18,
+                history: createHistorySeries(142.60, 0.02),
                 palette: makeCubePalette('#FF6B1A', '#EA580C', '#9A3412', '#FB923C'),
                 routes: { DESK: 0.55, PORTFOLIO: 0.35, POOL: 0.10 }
             },
             {
                 id: 'TSLA', label: 'TSLA', subLabel: 'Tesla Inc.', category: 'STOCK', col: 0,
                 weight: 10, price: 358.90, change: -1.24,
+                history: createHistorySeries(358.90, 0.025),
                 palette: makeCubePalette('#EF4444', '#DC2626', '#991B1B', '#F87171'),
                 routes: { DESK: 0.60, PORTFOLIO: 0.30, POOL: 0.10 }
             },
 
-            // GOLD (1 Asset)
+            // --- GOLD (온스당 가격 + 1돈 3.75g 가격 계산 지원) ---
             {
-                id: 'GOLD', label: 'Gold', subLabel: 'XAU / Spot Gold', category: 'GOLD', col: 0,
+                id: 'GOLD', label: 'Gold', subLabel: 'XAU / 1돈(3.75g)', category: 'GOLD', col: 0,
                 weight: 12, price: 2684.50, change: 0.78,
+                history: createHistorySeries(2684.50, 0.009),
                 palette: makeCubePalette('#FBBF24', '#D97706', '#92400E', '#FDE68A'),
                 routes: { DESK: 0.20, PORTFOLIO: 0.60, POOL: 0.20 }
             },
 
-            // FX (2 Assets: USD 달러, JPY 엔화)
+            // --- FX (원화 환율 동시 표시) ---
             {
-                id: 'USD', label: 'USD 달러', subLabel: 'US Dollar Index', category: 'FX', col: 0,
-                weight: 11, price: 106.42, change: 0.34,
+                id: 'USD', label: 'USD', subLabel: '원/달러 환율', category: 'FX', col: 0,
+                weight: 11, price: 1.0, krwRate: USD_KRW, change: 0.34,
+                history: createHistorySeries(USD_KRW, 0.006),
                 palette: makeCubePalette('#22C55E', '#15803D', '#14532D', '#4ADE80'),
                 routes: { DESK: 0.25, PORTFOLIO: 0.25, POOL: 0.50 }
             },
             {
-                id: 'JPY', label: 'JPY 엔화', subLabel: 'Japanese Yen', category: 'FX', col: 0,
-                weight: 6.3, price: 151.85, change: -0.52,
+                id: 'JPY', label: 'JPY', subLabel: '원/엔 환율(100엔)', category: 'FX', col: 0,
+                weight: 6.3, price: 0.00658, krwRate: JPY_KRW_PER_100, change: -0.52,
+                history: createHistorySeries(JPY_KRW_PER_100, 0.008),
                 palette: makeCubePalette('#64748B', '#475569', '#1E293B', '#94A3B8'),
                 routes: { DESK: 0.30, PORTFOLIO: 0.20, POOL: 0.50 }
             },
 
-            // --- COLUMN 1: CATEGORY HUBS ---
+            // --- CATEGORY HUBS ---
             {
-                id: 'HUB_CRYPTO', label: 'Crypto', subLabel: 'Digital Assets Hub', category: 'CRYPTO', col: 1,
+                id: 'HUB_CRYPTO', label: 'Crypto', subLabel: '크립토 허브', category: 'CRYPTO', col: 1,
                 isHub: true,
+                history: createHistorySeries(100, 0.02),
                 palette: makeCubePalette('#3B82F6', '#1D4ED8', '#1E3A8A', '#60A5FA')
             },
             {
                 id: 'HUB_STOCK', label: 'Stock', subLabel: 'Equities Hub', category: 'STOCK', col: 1,
                 isHub: true,
+                history: createHistorySeries(100, 0.018),
                 palette: makeCubePalette('#F97316', '#C2410C', '#7C2D12', '#FB923C')
             },
             {
                 id: 'HUB_GOLD', label: 'Gold', subLabel: 'Precious Metal Hub', category: 'GOLD', col: 1,
                 isHub: true,
+                history: createHistorySeries(100, 0.009),
                 palette: makeCubePalette('#F59E0B', '#B45309', '#78350F', '#FCD34D')
             },
             {
                 id: 'HUB_FX', label: 'FX', subLabel: 'Forex Liquidity Hub', category: 'FX', col: 1,
                 isHub: true,
+                history: createHistorySeries(100, 0.007),
                 palette: makeCubePalette('#10B981', '#047857', '#064E3B', '#34D399')
             },
 
-            // --- COLUMN 2: DESTINATIONS (Matching Reference Right-Side Large Voxel Blocks) ---
+            // --- DESTINATIONS ---
             {
                 id: 'DESK', label: 'Trading Desk', subLabel: 'Active Execution & Alpha', category: 'DEST', col: 2,
                 isDest: true,
+                history: createHistorySeries(100, 0.016),
                 palette: makeCubePalette('#FF7A1A', '#EA580C', '#9A3412', '#FDBA74')
             },
             {
                 id: 'PORTFOLIO', label: 'Portfolio', subLabel: 'Core Long-Term Vault', category: 'DEST', col: 2,
                 isDest: true,
+                history: createHistorySeries(100, 0.011),
                 palette: makeCubePalette('#10B981', '#059669', '#064E3B', '#6EE7B7')
             },
             {
                 id: 'POOL', label: 'Liquidity Pool', subLabel: 'Yield & Market Making', category: 'DEST', col: 2,
                 isDest: true,
+                history: createHistorySeries(100, 0.013),
                 palette: makeCubePalette('#1D63FF', '#1E40AF', '#172554', '#60A5FA')
             }
         ];
@@ -378,19 +401,32 @@
         const nodeMap = {};
         NODES_DATA.forEach(n => nodeMap[n.id] = n);
 
-        // Pre-generate deterministic 3D isometric voxel clusters for each node
+        // 포맷 헬퍼: 크립토 전용 원화+달러 표기
+        function formatUsd(val) {
+            if (val < 0.001) return '$' + val.toFixed(7);
+            if (val < 1) return '$' + val.toFixed(4);
+            return '$' + val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function formatKrw(val) {
+            if (val < 1) return '₩' + val.toFixed(2);
+            return '₩' + Math.round(val).toLocaleString('ko-KR');
+        }
+
+        function getGoldDonPrices(goldNode) {
+            // 1 troy oz (31.1035g) price in USD -> 1 don (3.75g)
+            const donUsd = (goldNode.price / TROY_OZ_GRAMS) * DON_GRAMS;
+            const donKrw = donUsd * USD_KRW;
+            return { donUsd, donKrw };
+        }
+
         function generateVoxelCluster(node) {
             const voxels = [];
             let gx = 3, gy = 3, gz = 3;
-            if (node.isDest) {
-                gx = 5; gy = 4; gz = 4;
-            } else if (node.isHub) {
-                gx = 3; gy = 3; gz = 3;
-            } else {
-                gx = 3; gy = 2; gz = 3;
-            }
+            if (node.isDest) { gx = 5; gy = 4; gz = 4; }
+            else if (node.isHub) { gx = 3; gy = 3; gz = 3; }
+            else { gx = 3; gy = 2; gz = 3; }
 
-            // Deterministic pseudo-random based on node id
             let seed = node.id.split('').reduce((acc, c) => acc + c.charCodeAt(0), 0);
             const rand = () => {
                 seed = (seed * 9301 + 49297) % 233280;
@@ -400,12 +436,10 @@
             for (let x = 0; x < gx; x++) {
                 for (let y = 0; y < gy; y++) {
                     for (let z = 0; z < gz; z++) {
-                        // Carve corners slightly to make organic 3D voxel cluster like the reference image
                         const edgeDist = Math.abs(x - (gx - 1) / 2) + Math.abs(y - (gy - 1) / 2) + Math.abs(z - (gz - 1) / 2);
                         const maxDist = (gx + gy + gz) * 0.44;
                         if (edgeDist > maxDist && rand() > 0.35) continue;
 
-                        // Accent voxels on Destinations (like orange cubes on Portfolio & Liquidity Pool in image)
                         let customPalette = null;
                         if (node.id === 'PORTFOLIO' && rand() > 0.86) {
                             customPalette = makeCubePalette('#FF6B1A', '#EA580C', '#9A3412');
@@ -424,7 +458,6 @@
                 }
             }
 
-            // Add floating satellite micro-voxels around each block (signature detail from reference image)
             const satellites = [];
             const satCount = node.isDest ? 18 : (node.isHub ? 10 : 8);
             for (let i = 0; i < satCount; i++) {
@@ -443,7 +476,6 @@
 
         NODES_DATA.forEach(generateVoxelCluster);
 
-        // Compute normalized weights, capital allocations, and flow links
         const BASE_AUM = 124850000;
         let links = [];
 
@@ -451,7 +483,6 @@
             const assets = NODES_DATA.filter(n => n.col === 0);
             const totalWeight = assets.reduce((sum, a) => sum + a.weight, 0) || 1;
 
-            // Reset hub & destination totals
             ['HUB_CRYPTO', 'HUB_STOCK', 'HUB_GOLD', 'HUB_FX', 'DESK', 'PORTFOLIO', 'POOL'].forEach(id => {
                 nodeMap[id].share = 0;
                 nodeMap[id].capital = 0;
@@ -475,7 +506,6 @@
                 });
             });
 
-            // Normalize hub route proportions
             ['HUB_CRYPTO', 'HUB_STOCK', 'HUB_GOLD', 'HUB_FX'].forEach(hubId => {
                 const hub = nodeMap[hubId];
                 if (hub.share > 0) {
@@ -485,7 +515,6 @@
                 }
             });
 
-            // Build Sankey Links: Stage 1 (Asset -> Hub) & Stage 2 (Hub -> Destination)
             const newLinks = [];
             assets.forEach(a => {
                 const hubId = 'HUB_' + a.category;
@@ -528,49 +557,45 @@
             updateKPIBadges();
         }
 
-        // Responsive 3-Column Isometric Layout
+        // 모바일에서 BTC가 상단 바에 가려 잘리지 않도록 여백 및 간격 최적화
         function layoutNodes() {
-            const topPad = 88;
-            const botPad = 68;
-            const usableH = Math.max(420, height - topPad - botPad);
+            const isMobile = width < 640;
+            const topPad = isMobile ? 116 : 92;
+            const botPad = isMobile ? 84 : 68;
+            const usableH = Math.max(380, height - topPad - botPad);
 
-            const col0X = width < 640 ? width * 0.16 : width * 0.17;
-            const col1X = width < 640 ? width * 0.49 : width * 0.49;
-            const col2X = width < 640 ? width * 0.83 : width * 0.82;
+            const col0X = isMobile ? width * 0.16 : width * 0.17;
+            const col1X = isMobile ? width * 0.49 : width * 0.49;
+            const col2X = isMobile ? width * 0.83 : width * 0.82;
 
-            // Column 0: 12 Individual Assets grouped cleanly from top to bottom
             const col0Nodes = NODES_DATA.filter(n => n.col === 0);
-            const step0 = usableH / (col0Nodes.length + 0.5);
+            const step0 = usableH / Math.max(1, col0Nodes.length - 0.35);
             col0Nodes.forEach((n, idx) => {
-                // Slight organic stagger matching the reference image's isometric cascade
-                const staggerX = (idx % 2 === 0 ? -14 : 16) * (width < 640 ? 0.4 : 1);
+                const staggerX = (idx % 2 === 0 ? -12 : 14) * (isMobile ? 0.35 : 1);
                 n.x = col0X + staggerX;
-                n.y = topPad + step0 * (idx + 0.75);
-                n.radius = width < 640 ? 22 : 28;
+                n.y = topPad + step0 * (idx + 0.15);
+                n.radius = isMobile ? 20 : 28;
             });
 
-            // Column 1: 4 Category Hubs positioned at weighted vertical centers of their assets
             const hubs = ['HUB_CRYPTO', 'HUB_STOCK', 'HUB_GOLD', 'HUB_FX'];
-            const hubOffsets = [0.24, 0.55, 0.73, 0.89];
+            const hubOffsets = [0.22, 0.56, 0.74, 0.90];
             hubs.forEach((id, idx) => {
                 const n = nodeMap[id];
-                n.x = col1X + (idx % 2 === 0 ? -10 : 12);
+                n.x = col1X + (idx % 2 === 0 ? -8 : 10);
                 n.y = topPad + usableH * hubOffsets[idx];
-                n.radius = width < 640 ? 28 : 36;
+                n.radius = isMobile ? 25 : 36;
             });
 
-            // Column 2: 3 Large Destination Voxel Clusters
             const dests = ['DESK', 'PORTFOLIO', 'POOL'];
-            const destOffsets = [0.23, 0.53, 0.82];
+            const destOffsets = [0.22, 0.53, 0.84];
             dests.forEach((id, idx) => {
                 const n = nodeMap[id];
                 n.x = col2X;
                 n.y = topPad + usableH * destOffsets[idx];
-                n.radius = width < 640 ? 38 : 52;
+                n.radius = isMobile ? 34 : 52;
             });
         }
 
-        // Particle System for Flowing Voxel Cubes along Sankey Ribbons
         const particles = [];
         const MAX_PARTICLES = 420;
 
@@ -582,16 +607,12 @@
         }
 
         function createParticle(initialT = 0) {
-            // Pick link weighted by share
             const totalShare = links.reduce((s, l) => s + l.share, 0) || 1;
             let r = Math.random() * totalShare;
             let chosen = links[0];
             for (let l of links) {
                 r -= l.share;
-                if (r <= 0) {
-                    chosen = l;
-                    break;
-                }
+                if (r <= 0) { chosen = l; break; }
             }
             return {
                 link: chosen,
@@ -603,7 +624,6 @@
             };
         }
 
-        // Cubic Bezier Helper
         function getBezierPoint(p0, p1, p2, p3, t) {
             const mt = 1 - t;
             const mt2 = mt * mt;
@@ -614,7 +634,6 @@
             };
         }
 
-        // Draw a single crisp 3D Isometric Cube at (cx, cy)
         function drawIsoCube(cx, cy, size, palette, alpha = 1) {
             const w = size;
             const h = size * 0.56;
@@ -623,7 +642,6 @@
             ctx.save();
             ctx.globalAlpha = alpha;
 
-            // Top Face
             ctx.beginPath();
             ctx.moveTo(cx, cy - h);
             ctx.lineTo(cx + w, cy);
@@ -633,7 +651,6 @@
             ctx.fillStyle = palette.top;
             ctx.fill();
 
-            // Left Face
             ctx.beginPath();
             ctx.moveTo(cx - w, cy);
             ctx.lineTo(cx, cy + h);
@@ -643,7 +660,6 @@
             ctx.fillStyle = palette.left;
             ctx.fill();
 
-            // Right Face
             ctx.beginPath();
             ctx.moveTo(cx + w, cy);
             ctx.lineTo(cx, cy + h);
@@ -653,7 +669,6 @@
             ctx.fillStyle = palette.right;
             ctx.fill();
 
-            // Subtle crisp edge highlight
             ctx.strokeStyle = 'rgba(255,255,255,0.22)';
             ctx.lineWidth = 0.6;
             ctx.stroke();
@@ -661,22 +676,14 @@
             ctx.restore();
         }
 
-        // Check if a node or link is highlighted based on current hover
         function isNodeHighlighted(node) {
             if (!hoveredNodeId) return true;
             if (node.id === hoveredNodeId) return true;
             const hovered = nodeMap[hoveredNodeId];
             if (!hovered) return true;
-
-            if (hovered.col === 0) {
-                return node.id === 'HUB_' + hovered.category || node.col === 2;
-            }
-            if (hovered.col === 1) {
-                return node.category === hovered.category || node.col === 2;
-            }
-            if (hovered.col === 2) {
-                return true;
-            }
+            if (hovered.col === 0) return node.id === 'HUB_' + hovered.category || node.col === 2;
+            if (hovered.col === 1) return node.category === hovered.category || node.col === 2;
+            if (hovered.col === 2) return true;
             return false;
         }
 
@@ -684,31 +691,27 @@
             if (!hoveredNodeId) return true;
             const hovered = nodeMap[hoveredNodeId];
             if (!hovered) return true;
-
             if (link.source.id === hovered.id || link.target.id === hovered.id) return true;
             if (hovered.col === 0 && link.source.id === 'HUB_' + hovered.category) return true;
             if (hovered.col === 1 && link.target.id === hovered.id) return true;
             if (hovered.col === 2 && link.stage === 1) {
-                // Highlight stage 1 links feeding into hubs that feed this destination
                 const routeShare = link.source.routes ? (link.source.routes[hovered.id] || 0) : 0;
                 return routeShare > 0.15;
             }
             return false;
         }
 
-        // Main Render Loop
         function render() {
             animTime += 0.016 * flowSpeedMultiplier;
             ctx.clearRect(0, 0, width, height);
 
-            // 1. Draw Curved Sankey Voxel Ribbons
             links.forEach(link => {
                 const active = isLinkHighlighted(link);
                 const alpha = hoveredNodeId ? (active ? 0.68 : 0.08) : 0.42;
-                const ribbonThickness = Math.max(4, Math.min(34, link.share * 145));
+                const ribbonThickness = Math.max(3.5, Math.min(34, link.share * 145));
 
-                const p0 = { x: link.source.x + 14, y: link.source.y };
-                const p3 = { x: link.target.x - 14, y: link.target.y };
+                const p0 = { x: link.source.x + 12, y: link.source.y };
+                const p3 = { x: link.target.x - 12, y: link.target.y };
                 const dx = (p3.x - p0.x) * 0.52;
                 const p1 = { x: p0.x + dx, y: p0.y };
                 const p2 = { x: p3.x - dx, y: p3.y };
@@ -729,7 +732,6 @@
                 ctx.bezierCurveTo(p1.x, p1.y, p2.x, p2.y, p3.x, p3.y);
                 ctx.stroke();
 
-                // Inner bright core strand for depth
                 ctx.lineWidth = Math.max(1.5, ribbonThickness * 0.28);
                 ctx.globalAlpha = active ? 0.55 : 0.06;
                 ctx.strokeStyle = '#FFFFFF';
@@ -737,13 +739,9 @@
                 ctx.restore();
             });
 
-            // 2. Update & Draw Flowing 3D Voxel Particles along Ribbons
             for (let i = 0; i < particles.length; i++) {
                 const p = particles[i];
-                if (!p.link) {
-                    particles[i] = createParticle(Math.random());
-                    continue;
-                }
+                if (!p.link) { particles[i] = createParticle(Math.random()); continue; }
 
                 if (isLiveSim) {
                     p.t += p.speed * flowSpeedMultiplier * (0.7 + p.link.share * 2.5);
@@ -756,7 +754,7 @@
                 const active = isLinkHighlighted(p.link);
                 if (hoveredNodeId && !active) continue;
 
-                const ribbonThickness = Math.max(4, Math.min(32, p.link.share * 140));
+                const ribbonThickness = Math.max(3.5, Math.min(32, p.link.share * 140));
                 const p0 = { x: p.link.source.x + 12, y: p.link.source.y };
                 const p3 = { x: p.link.target.x - 12, y: p.link.target.y };
                 const dx = (p3.x - p0.x) * 0.52;
@@ -764,7 +762,7 @@
                 const p2 = { x: p3.x - dx, y: p3.y };
 
                 const pt = getBezierPoint(p0, p1, p2, p3, p.t);
-                const spreadY = p.offsetRatio * ribbonThickness * 0.78 + Math.sin(animTime * 3 + p.wobble) * 2.2;
+                const spreadY = p.offsetRatio * ribbonThickness * 0.78 + Math.sin(animTime * 3 + p.wobble) * 2.0;
 
                 const cubePalette = {
                     top: p.t < 0.5 ? p.link.colorTop : p.link.colorMid,
@@ -775,7 +773,7 @@
                 drawIsoCube(pt.x, pt.y + spreadY, p.size, cubePalette, active ? 0.95 : 0.2);
             }
 
-            // 3. Draw 3D Voxel Block Clusters for Every Node (Sorted by Y for proper isometric overlap)
+            const isMobile = width < 640;
             const sortedNodes = [...NODES_DATA].sort((a, b) => a.y - b.y);
 
             sortedNodes.forEach(node => {
@@ -784,11 +782,9 @@
                 const isSelected = selectedNodeId === node.id;
                 const alpha = hoveredNodeId ? (active ? 1 : 0.28) : 1;
 
-                const baseScale = node.isDest ? (width < 640 ? 7.2 : 9.5) : (node.isHub ? (width < 640 ? 6.5 : 8.2) : (width < 640 ? 5.6 : 7.0));
-                const hoverBoost = isHovered ? 1.12 : 1.0;
-                const cubeSize = baseScale * hoverBoost;
+                const baseScale = node.isDest ? (isMobile ? 6.2 : 9.5) : (node.isHub ? (isMobile ? 5.6 : 8.2) : (isMobile ? 4.8 : 7.0));
+                const cubeSize = baseScale * (isHovered ? 1.12 : 1.0);
 
-                // Subtle soft floor shadow on light studio background
                 ctx.save();
                 ctx.globalAlpha = isDark ? 0.35 * alpha : 0.12 * alpha;
                 ctx.fillStyle = isDark ? '#000000' : '#0f172a';
@@ -797,56 +793,43 @@
                 ctx.fill();
                 ctx.restore();
 
-                // Draw Satellite Floating Voxels around cluster
                 node.satellites.forEach(sat => {
-                    const floatY = Math.sin(animTime * sat.speed + sat.phase) * 3.5;
+                    const floatY = Math.sin(animTime * sat.speed + sat.phase) * 3.0;
                     drawIsoCube(
-                        node.x + sat.ox * (width < 640 ? 0.65 : 1),
-                        node.y + sat.oy * (width < 640 ? 0.65 : 1) + floatY,
+                        node.x + sat.ox * (isMobile ? 0.58 : 1),
+                        node.y + sat.oy * (isMobile ? 0.58 : 1) + floatY,
                         sat.size,
                         node.palette,
                         alpha * 0.85
                     );
                 });
 
-                // Sort cluster voxels back-to-front in isometric space (ix + iy + iz)
                 const sortedVoxels = [...node.voxels].sort((a, b) => (a.ix + a.iy + a.iz) - (b.ix + b.iy + b.iz));
-
                 sortedVoxels.forEach(v => {
                     const isoX = (v.ix - v.iz) * cubeSize * 0.96;
                     const isoY = (v.ix + v.iz) * cubeSize * 0.52 - v.iy * cubeSize * 0.88;
                     const pulse = isHovered ? Math.sin(animTime * 5 + v.phase) * 1.5 : 0;
-                    drawIsoCube(
-                        node.x + isoX,
-                        node.y + isoY + pulse,
-                        cubeSize,
-                        v.palette || node.palette,
-                        alpha
-                    );
+                    drawIsoCube(node.x + isoX, node.y + isoY + pulse, cubeSize, v.palette || node.palette, alpha);
                 });
 
-                // Draw Selection Ring if active in Inspector
                 if (isSelected) {
                     ctx.save();
                     ctx.strokeStyle = isDark ? '#38BDF8' : '#2563EB';
                     ctx.lineWidth = 2;
                     ctx.setLineDash([4, 4]);
                     ctx.beginPath();
-                    ctx.arc(node.x, node.y, node.radius + 10, 0, Math.PI * 2);
+                    ctx.arc(node.x, node.y, node.radius + 8, 0, Math.PI * 2);
                     ctx.stroke();
                     ctx.restore();
                 }
 
-                // Draw Crisp Bold White 3D Typography Label on top of Voxel Block (matching reference image)
                 ctx.save();
                 ctx.globalAlpha = alpha;
-                const fontSize = node.isDest ? (width < 640 ? 12 : 16) : (node.isHub ? (width < 640 ? 11 : 14) : (width < 640 ? 10 : 12));
+                const fontSize = node.isDest ? (isMobile ? 11 : 16) : (node.isHub ? (isMobile ? 10 : 14) : (isMobile ? 9 : 12));
                 ctx.font = `900 ${fontSize}px 'Inter', 'Noto Sans KR', sans-serif`;
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
-
-                // Strong dark drop shadow for white text legibility just like reference blocks
-                ctx.shadowColor = 'rgba(0, 0, 0, 0.72)';
+                ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
                 ctx.shadowBlur = 6;
                 ctx.shadowOffsetX = 0;
                 ctx.shadowOffsetY = 2;
@@ -854,10 +837,9 @@
                 ctx.fillStyle = '#FFFFFF';
                 ctx.fillText(node.label, node.x, node.y - 2);
 
-                // Share percentage sub-tag
                 const pctText = ((node.share || 0) * 100).toFixed(1) + '%';
                 ctx.font = `700 ${Math.max(8, fontSize - 4)}px 'Inter', sans-serif`;
-                ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
                 ctx.fillText(pctText, node.x, node.y + fontSize * 0.88);
                 ctx.restore();
             });
@@ -865,7 +847,59 @@
             requestAnimationFrame(render);
         }
 
-        // Hit-testing for Hover & Click on 3D Voxel Clusters
+        // 차트 그리기 함수 (툴팁 & 인스펙터 공용)
+        function drawSparkline(canvasEl, series, colorHex) {
+            if (!canvasEl || !series || series.length < 2) return;
+            const cctx = canvasEl.getContext('2d');
+            const w = canvasEl.width;
+            const h = canvasEl.height;
+            cctx.clearRect(0, 0, w, h);
+
+            const minV = Math.min(...series);
+            const maxV = Math.max(...series);
+            const span = (maxV - minV) || 1;
+            const padX = 6;
+            const padY = 8;
+
+            const coords = series.map((v, idx) => {
+                const x = padX + (idx / (series.length - 1)) * (w - padX * 2);
+                const y = h - padY - ((v - minV) / span) * (h - padY * 2);
+                return { x, y };
+            });
+
+            // Area fill
+            cctx.save();
+            const grad = cctx.createLinearGradient(0, 0, 0, h);
+            grad.addColorStop(0, colorHex + '44');
+            grad.addColorStop(1, colorHex + '05');
+            cctx.beginPath();
+            cctx.moveTo(coords[0].x, h);
+            coords.forEach(pt => cctx.lineTo(pt.x, pt.y));
+            cctx.lineTo(coords[coords.length - 1].x, h);
+            cctx.closePath();
+            cctx.fillStyle = grad;
+            cctx.fill();
+
+            // Line stroke
+            cctx.beginPath();
+            coords.forEach((pt, idx) => {
+                if (idx === 0) cctx.moveTo(pt.x, pt.y);
+                else cctx.lineTo(pt.x, pt.y);
+            });
+            cctx.strokeStyle = colorHex;
+            cctx.lineWidth = 2;
+            cctx.lineJoin = 'round';
+            cctx.stroke();
+
+            // Last point dot
+            const last = coords[coords.length - 1];
+            cctx.beginPath();
+            cctx.arc(last.x, last.y, 3, 0, Math.PI * 2);
+            cctx.fillStyle = colorHex;
+            cctx.fill();
+            cctx.restore();
+        }
+
         function getNodeAtPosition(mx, my) {
             for (let i = NODES_DATA.length - 1; i >= 0; i--) {
                 const n = NODES_DATA[i];
@@ -913,7 +947,6 @@
             }
         });
 
-        // Touch support for mobile taps
         canvas.addEventListener('touchstart', (e) => {
             if (e.touches.length > 0) {
                 const touch = e.touches[0];
@@ -931,7 +964,6 @@
             }
         }, { passive: true });
 
-        // Floating Tooltip Logic
         function showTooltip(node, clientX, clientY) {
             const tt = document.getElementById('hover-tooltip');
             tt.classList.remove('hidden');
@@ -946,20 +978,38 @@
                 changeEl.textContent = (isPos ? '+' : '') + node.change.toFixed(2) + '%';
                 changeEl.className = `px-2 py-0.5 rounded-lg text-[11px] font-extrabold ${isPos ? 'bg-emerald-500/15 text-emerald-600' : 'bg-rose-500/15 text-rose-600'}`;
             } else {
-                changeEl.textContent = node.isDest ? 'DESTINATION' : 'CATEGORY HUB';
+                changeEl.textContent = node.isDest ? 'DESTINATION' : 'HUB';
                 changeEl.className = 'px-2 py-0.5 rounded-lg text-[10px] font-extrabold bg-blue-500/15 text-blue-600';
             }
 
             const priceEl = document.getElementById('tt-price');
-            if (node.price !== undefined) {
-                priceEl.textContent = node.price < 0.01 ? '$' + node.price.toFixed(7) : '$' + node.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            const allocEl = document.getElementById('tt-alloc');
+            const capUsd = node.capital || 0;
+            const capM = (capUsd / 1e6).toFixed(2);
+            const capKrw = formatKrw(capUsd * USD_KRW);
+            const pct = ((node.share || 0) * 100).toFixed(1);
+
+            if (node.category === 'CRYPTO' && node.col === 0) {
+                // 크립토 전용: 원화 + 달러 동시 기재
+                priceEl.innerHTML = `${formatKrw(node.price * USD_KRW)}<div class="text-[10px] text-slate-400 font-semibold">${formatUsd(node.price)}</div>`;
+                allocEl.innerHTML = `${capKrw}<div class="text-[10px] text-blue-500 font-bold">$${capM}M (${pct}%)</div>`;
+            } else if (node.id === 'GOLD') {
+                const { donUsd, donKrw } = getGoldDonPrices(node);
+                priceEl.innerHTML = `1돈 ${formatKrw(donKrw)}<div class="text-[10px] text-amber-600 font-semibold">1돈 ${formatUsd(donUsd)} · 온스 ${formatUsd(node.price)}</div>`;
+                allocEl.textContent = `$${capM}M (${pct}%)`;
+            } else if (node.category === 'FX' && node.col === 0) {
+                const unitLabel = node.id === 'JPY' ? '100엔당' : '1달러당';
+                priceEl.innerHTML = `${formatKrw(node.krwRate)}<div class="text-[10px] text-emerald-600 font-semibold">${unitLabel} 원화 환율</div>`;
+                allocEl.textContent = `$${capM}M (${pct}%)`;
+            } else if (node.price !== undefined) {
+                priceEl.textContent = formatUsd(node.price);
+                allocEl.textContent = `$${capM}M (${pct}%)`;
             } else {
                 priceEl.textContent = 'Aggregated Pool';
+                allocEl.textContent = `$${capM}M (${pct}%)`;
             }
 
-            const capM = ((node.capital || 0) / 1e6).toFixed(2);
-            const pct = ((node.share || 0) * 100).toFixed(1);
-            document.getElementById('tt-alloc').textContent = `$${capM}M (${pct}%)`;
+            drawSparkline(document.getElementById('tt-chart'), node.history, node.palette.top);
 
             const routesEl = document.getElementById('tt-routes');
             if (node.routes) {
@@ -969,10 +1019,9 @@
                     <div class="flex justify-between text-slate-500"><span>Liquidity Pool</span><span class="font-bold text-blue-600">${Math.round(node.routes.POOL * 100)}%</span></div>
                 `;
             } else {
-                routesEl.innerHTML = `<div class="text-slate-400">클릭하여 상세 유동성 라우팅 확인</div>`;
+                routesEl.innerHTML = `<div class="text-slate-400">클릭하여 차트 및 상세 설정 확인</div>`;
             }
 
-            // Keep tooltip inside viewport
             const ttRect = tt.getBoundingClientRect();
             let left = clientX + 16;
             let top = clientY + 16;
@@ -986,7 +1035,6 @@
             document.getElementById('hover-tooltip').classList.add('hidden');
         }
 
-        // UI & Drawer Controls
         function toggleDrawer(forceState) {
             drawerOpen = typeof forceState === 'boolean' ? forceState : !drawerOpen;
             const drawer = document.getElementById('control-drawer');
@@ -1014,14 +1062,13 @@
             }
         }
 
-        // Build Allocation Sliders in Side Drawer
         function renderSliders() {
             const container = document.getElementById('asset-sliders-container');
             const categories = [
-                { key: 'CRYPTO', title: 'CRYPTO (가상자산)', badge: 'bg-indigo-500/10 text-indigo-600' },
-                { key: 'STOCK', title: 'STOCK (미국 주식)', badge: 'bg-orange-500/10 text-orange-600' },
-                { key: 'GOLD', title: 'GOLD (원자재)', badge: 'bg-amber-500/10 text-amber-600' },
-                { key: 'FX', title: 'FX (외환 달러/엔화)', badge: 'bg-emerald-500/10 text-emerald-600' }
+                { key: 'CRYPTO', title: '크립토 (원화 · 달러)', badge: 'bg-indigo-500/10 text-indigo-600' },
+                { key: 'STOCK', title: 'STOCK (Equities)', badge: 'bg-orange-500/10 text-orange-600' },
+                { key: 'GOLD', title: 'GOLD (1돈 3.75g 기준)', badge: 'bg-amber-500/10 text-amber-600' },
+                { key: 'FX', title: 'FX (원화 환율)', badge: 'bg-emerald-500/10 text-emerald-600' }
             ];
 
             container.innerHTML = categories.map(cat => {
@@ -1059,12 +1106,41 @@
             if (selectedNodeId === id) renderInspector();
         }
 
-        // Render Node Inspector & Destination Routing Editor
         function renderInspector() {
             const node = nodeMap[selectedNodeId] || nodeMap['BTC'];
             const container = document.getElementById('inspector-content');
-            const capM = ((node.capital || 0) / 1e6).toFixed(2);
+            const capUsd = node.capital || 0;
+            const capM = (capUsd / 1e6).toFixed(2);
+            const capKrw = formatKrw(capUsd * USD_KRW);
             const pct = ((node.share || 0) * 100).toFixed(1);
+
+            let extraPriceBox = '';
+            if (node.category === 'CRYPTO' && node.col === 0) {
+                extraPriceBox = `
+                    <div class="p-2.5 rounded-xl bg-blue-50/80 border border-blue-200/60 text-xs space-y-1">
+                        <div class="text-[10px] font-bold text-blue-700">크립토 시세 (원화 / 달러)</div>
+                        <div class="font-black text-sm text-slate-900">${formatKrw(node.price * USD_KRW)}</div>
+                        <div class="text-[11px] font-semibold text-slate-600">${formatUsd(node.price)}</div>
+                    </div>
+                `;
+            } else if (node.id === 'GOLD') {
+                const { donUsd, donKrw } = getGoldDonPrices(node);
+                extraPriceBox = `
+                    <div class="p-2.5 rounded-xl bg-amber-50/90 border border-amber-200/70 text-xs space-y-1">
+                        <div class="text-[10px] font-bold text-amber-800">금 1돈(3.75g) 가격</div>
+                        <div class="font-black text-sm text-slate-900">${formatKrw(donKrw)}</div>
+                        <div class="text-[11px] font-semibold text-amber-700">1돈 ${formatUsd(donUsd)} (온스 ${formatUsd(node.price)})</div>
+                    </div>
+                `;
+            } else if (node.category === 'FX' && node.col === 0) {
+                const unitLabel = node.id === 'JPY' ? '100엔당 원화' : '1달러당 원화';
+                extraPriceBox = `
+                    <div class="p-2.5 rounded-xl bg-emerald-50/80 border border-emerald-200/70 text-xs space-y-1">
+                        <div class="text-[10px] font-bold text-emerald-700">${unitLabel}</div>
+                        <div class="font-black text-sm text-slate-900">${formatKrw(node.krwRate)}</div>
+                    </div>
+                `;
+            }
 
             let routingHtml = '';
             if (node.col === 0 && node.routes) {
@@ -1112,31 +1188,37 @@
                             <div class="text-xs text-slate-500">${node.subLabel || node.category}</div>
                         </div>
                     </div>
-                    <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 text-xs">
+
+                    ${extraPriceBox}
+
+                    <div class="grid grid-cols-2 gap-2 pt-1 text-xs">
                         <div class="p-2 rounded-xl bg-slate-100/70">
-                            <div class="text-[10px] text-slate-400">Allocated Capital</div>
-                            <div class="font-black text-sm">$${capM}M</div>
+                            <div class="text-[10px] text-slate-400">배분 금액</div>
+                            <div class="font-black text-xs sm:text-sm">${node.category === 'CRYPTO' ? capKrw : '$' + capM + 'M'}</div>
+                            ${node.category === 'CRYPTO' ? `<div class="text-[10px] text-slate-500">$${capM}M</div>` : ''}
                         </div>
                         <div class="p-2 rounded-xl bg-slate-100/70">
-                            <div class="text-[10px] text-slate-400">Total Share</div>
+                            <div class="text-[10px] text-slate-400">전체 비중</div>
                             <div class="font-black text-sm text-blue-600">${pct}%</div>
                         </div>
                     </div>
                 </div>
-                ${routingHtml}
+
+                <!-- Inspector Live Chart -->
                 <div class="p-3 rounded-xl border border-slate-200/80 space-y-2">
-                    <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Simulated Orderbook Depth</div>
-                    <div class="space-y-1 text-[11px] font-mono">
-                        <div class="flex justify-between text-rose-500"><span>ASK +0.15%</span><span>$1,420,500</span></div>
-                        <div class="flex justify-between text-rose-500"><span>ASK +0.05%</span><span>$890,200</span></div>
-                        <div class="my-1 border-y border-slate-200 py-1 text-center font-bold text-slate-700">
-                            MID: ${node.price ? '$' + node.price.toLocaleString() : 'INDEX'}
-                        </div>
-                        <div class="flex justify-between text-emerald-600"><span>BID -0.05%</span><span>$945,000</span></div>
-                        <div class="flex justify-between text-emerald-600"><span>BID -0.15%</span><span>$1,680,400</span></div>
+                    <div class="flex items-center justify-between text-xs font-bold">
+                        <span>${node.label} 실시간 추이 차트</span>
+                        <span class="text-[11px] ${(node.change || 0) >= 0 ? 'text-emerald-600' : 'text-rose-600'}">
+                            ${node.change !== undefined ? ((node.change >= 0 ? '+' : '') + node.change.toFixed(2) + '%') : 'LIVE'}
+                        </span>
                     </div>
+                    <canvas id="inspector-chart" width="280" height="92" class="w-full h-[92px] rounded-xl bg-slate-50 border border-slate-200/60"></canvas>
                 </div>
+
+                ${routingHtml}
             `;
+
+            drawSparkline(document.getElementById('inspector-chart'), node.history, node.palette.top);
         }
 
         function updateNodeRoute(nodeId, targetKey, newPct) {
@@ -1153,7 +1235,6 @@
             renderInspector();
         }
 
-        // Presets
         function applyPreset(type) {
             const presets = {
                 balanced: { BTC: 16, ETH: 11, SOL: 7, XRP: 5, DOGE: 3.5, PEPE: 2.2, SHIB: 2.0, NVDA: 14, TSLA: 10, GOLD: 12, USD: 11, JPY: 6.3 },
@@ -1171,10 +1252,10 @@
             renderInspector();
 
             document.querySelectorAll('.preset-btn').forEach(btn => {
-                btn.className = 'preset-btn px-2.5 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+                btn.className = 'preset-btn px-2 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
             });
             if (event && event.target) {
-                event.target.className = 'preset-btn px-2.5 py-1 rounded-lg font-bold bg-blue-600 text-white transition';
+                event.target.className = 'preset-btn px-2 py-1 rounded-lg font-bold bg-blue-600 text-white transition';
             }
         }
 
@@ -1207,22 +1288,23 @@
 
             if (isDark) {
                 body.className = 'bg-[#090D16] text-slate-100';
-                topBar.className = 'fixed top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-2xl bg-slate-900/85 backdrop-blur-md border border-slate-800 shadow-lg transition-colors duration-300';
-                bottomBar.className = 'fixed bottom-3 left-3 z-20 flex flex-wrap items-center gap-2 px-3.5 py-2 rounded-2xl bg-slate-900/85 backdrop-blur-md border border-slate-800 shadow-lg text-[11px] transition-colors duration-300';
-                drawer.className = 'fixed top-20 right-3 bottom-3 z-20 w-[340px] max-w-[calc(100vw-24px)] rounded-2xl bg-slate-900/95 backdrop-blur-xl border border-slate-800 shadow-2xl flex flex-col overflow-hidden transition-transform duration-300';
-                tt.className = 'pointer-events-none fixed z-30 hidden min-w-[230px] p-3.5 rounded-2xl bg-slate-900/95 text-slate-100 backdrop-blur-xl border border-slate-700 shadow-2xl transition-opacity duration-150';
+                topBar.className = 'fixed top-2.5 left-2.5 right-2.5 z-20 flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-2xl bg-slate-900/88 backdrop-blur-md border border-slate-800 shadow-lg transition-colors duration-300';
+                bottomBar.className = 'fixed bottom-2.5 left-2.5 right-2.5 sm:right-auto z-20 flex flex-wrap items-center gap-1.5 px-3 py-2 rounded-2xl bg-slate-900/88 backdrop-blur-md border border-slate-800 shadow-lg text-[11px] transition-colors duration-300';
+                drawer.className = 'fixed top-16 sm:top-20 right-2.5 bottom-2.5 z-20 w-[340px] max-w-[calc(100vw-20px)] rounded-2xl bg-slate-900/95 backdrop-blur-xl border border-slate-800 shadow-2xl flex flex-col overflow-hidden transition-transform duration-300';
+                tt.className = 'pointer-events-none fixed z-30 hidden min-w-[248px] max-w-[280px] p-3.5 rounded-2xl bg-slate-900/95 text-slate-100 backdrop-blur-xl border border-slate-700 shadow-2xl transition-opacity duration-150';
                 iconDark.classList.add('hidden');
                 iconLight.classList.remove('hidden');
             } else {
                 body.className = 'bg-[#FAFAFC] text-slate-900';
-                topBar.className = 'fixed top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-2xl bg-white/85 backdrop-blur-md border border-slate-200/80 shadow-sm transition-colors duration-300';
-                bottomBar.className = 'fixed bottom-3 left-3 z-20 flex flex-wrap items-center gap-2 px-3.5 py-2 rounded-2xl bg-white/85 backdrop-blur-md border border-slate-200/80 shadow-sm text-[11px] transition-colors duration-300';
-                drawer.className = 'fixed top-20 right-3 bottom-3 z-20 w-[340px] max-w-[calc(100vw-24px)] rounded-2xl bg-white/92 backdrop-blur-xl border border-slate-200/90 shadow-2xl flex flex-col overflow-hidden transition-transform duration-300';
-                tt.className = 'pointer-events-none fixed z-30 hidden min-w-[230px] p-3.5 rounded-2xl bg-white/95 text-slate-900 backdrop-blur-xl border border-slate-200/90 shadow-xl transition-opacity duration-150';
+                topBar.className = 'fixed top-2.5 left-2.5 right-2.5 z-20 flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-2xl bg-white/88 backdrop-blur-md border border-slate-200/80 shadow-sm transition-colors duration-300';
+                bottomBar.className = 'fixed bottom-2.5 left-2.5 right-2.5 sm:right-auto z-20 flex flex-wrap items-center gap-1.5 px-3 py-2 rounded-2xl bg-white/88 backdrop-blur-md border border-slate-200/80 shadow-sm text-[11px] transition-colors duration-300';
+                drawer.className = 'fixed top-16 sm:top-20 right-2.5 bottom-2.5 z-20 w-[340px] max-w-[calc(100vw-20px)] rounded-2xl bg-white/95 backdrop-blur-xl border border-slate-200/90 shadow-2xl flex flex-col overflow-hidden transition-transform duration-300';
+                tt.className = 'pointer-events-none fixed z-30 hidden min-w-[248px] max-w-[280px] p-3.5 rounded-2xl bg-white/95 text-slate-900 backdrop-blur-xl border border-slate-200/90 shadow-xl transition-opacity duration-150';
                 iconDark.classList.remove('hidden');
                 iconLight.classList.add('hidden');
             }
             drawer.style.transform = drawerOpen ? 'translateX(0)' : 'translateX(380px)';
+            if (drawerOpen && activeTab === 'inspect') renderInspector();
         }
 
         function updateKPIBadges() {
@@ -1232,7 +1314,6 @@
             document.getElementById('badge-fx').textContent = Math.round((nodeMap['HUB_FX'].share || 0) * 100) + '%';
         }
 
-        // Live Market Micro-Tick Interval
         setInterval(() => {
             if (!isLiveSim) return;
             let volDelta = 0;
@@ -1240,17 +1321,32 @@
                 if (n.col === 0 && n.price) {
                     const pctMove = (Math.random() - 0.49) * 0.004;
                     n.price = Math.max(0.000001, n.price * (1 + pctMove));
-                    n.change += (Math.random() - 0.5) * 0.12;
+                    if (n.krwRate) n.krwRate = Math.max(1, n.krwRate * (1 + pctMove));
+                    if (n.change !== undefined) n.change += (Math.random() - 0.5) * 0.12;
                     volDelta += Math.abs(pctMove) * (n.capital || 1000000);
+
+                    const seriesVal = n.category === 'FX' ? n.krwRate : n.price;
+                    n.history.push(seriesVal);
+                    if (n.history.length > 24) n.history.shift();
+                } else if (n.history) {
+                    const last = n.history[n.history.length - 1] || 100;
+                    const nextV = Math.max(10, last * (1 + (Math.random() - 0.48) * 0.012));
+                    n.history.push(nextV);
+                    if (n.history.length > 24) n.history.shift();
                 }
             });
+
             const currentAUM = BASE_AUM + Math.sin(Date.now() / 4000) * 340000;
             const currentVol = 48920400 + volDelta * 12;
             document.getElementById('kpi-aum').textContent = '$' + Math.round(currentAUM).toLocaleString('en-US');
             document.getElementById('kpi-vol').textContent = '$' + Math.round(currentVol).toLocaleString('en-US');
+
+            if (drawerOpen && activeTab === 'inspect') {
+                const activeNode = nodeMap[selectedNodeId] || nodeMap['BTC'];
+                drawSparkline(document.getElementById('inspector-chart'), activeNode.history, activeNode.palette.top);
+            }
         }, 1200);
 
-        // Handle Responsive Canvas Resize
         function handleResize() {
             width = window.innerWidth;
             height = window.innerHeight;
@@ -1265,7 +1361,6 @@
 
         window.addEventListener('resize', handleResize);
 
-        // Initialize Everything
         window.onload = function () {
             handleResize();
             computeSankeyGraph();
